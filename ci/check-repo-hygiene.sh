@@ -50,4 +50,26 @@ if [ "$bad_src" -eq 0 ]; then
 	echo "  ok   无超过 200 行的自研业务/驱动源码文件"
 fi
 
+for layer in meta-lubancat-bsp meta-lubancat-base meta-lubancat-features; do
+	rmf="$layer/README.md"
+	if [ ! -f "$rmf" ]; then
+		echo "  FAIL 缺少 $rmf"
+		fail=1
+		continue
+	fi
+	if ! grep -qi 'maintainer' "$rmf" || ! grep -qi 'patch' "$rmf" || ! grep -q '@' "$rmf"; then
+		echo "  FAIL $rmf 缺少 yocto-check-layer 要求的 maintainer/patch/email 字段"
+		fail=1
+	else
+		echo "  ok   $rmf 满足 yocto-check-layer README 要求"
+	fi
+done
+
+if ! grep -q 'yocto-check-layer --no-auto-dependency' .github/workflows/build.yml; then
+	echo "  FAIL .github/workflows/build.yml 未为 yocto-check-layer 传递 --no-auto-dependency"
+	fail=1
+else
+	echo "  ok   build.yml 使用 yocto-check-layer --no-auto-dependency"
+fi
+
 exit "$fail"

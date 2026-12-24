@@ -9,3 +9,8 @@ RK3566 最小自洽操作系统底座层（`BBFILE_PRIORITY = "11"`，单向依�
 - 6 分区真 A/B RAUC OTA 客户端、自检回退与 `data` 分区持久化
 - Podman 运行时配置与 Quadlet 运行期互斥模式切换脚手架（`lubancat-quadlet-modes`）
 - 底座内核配置片段（`container.cfg`、`ota.cfg`）
+
+## Maintainer & Patches
+
+- Maintainer: rf-s-ca <300875045+rf-s-ca@users.noreply.github.com>
+- Patches: Submit pull requests or patches via https://github.com/rf-s-ca-us/yocto-rk3566

@@ -10,3 +10,8 @@ RK3566（LubanCat1-BTB + 官方 BTB 底板）硬件支持层（`BBFILE_PRIORITY 
 - `recipes-kernel/linux/`：模块化设备树（`base.dtsi` + `mipi7`/`hdmi`/`headless`/`gimbal` 变体）与 `display.cfg`
 - `recipes-kernel/rtl8821cu/`：板载 USB Wi-Fi 驱动
 - `recipes-kernel/gimbal-pwm/`：仅保留配方，源码经 `git://` + `SRCREV` 从公开仓 `rk3566-apps` 拉取，默认不强制 autoload
+
+## Maintainer & Patches
+
+- Maintainer: rf-s-ca <300875045+rf-s-ca@users.noreply.github.com>
+- Patches: Submit pull requests or patches via https://github.com/rf-s-ca-us/yocto-rk3566

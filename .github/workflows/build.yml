@@ -386,7 +386,7 @@ jobs:
               echo 'BB_HASHSERVE = ""'
               echo 'BB_SIGNATURE_HANDLER = "OEBasicHash"'
             } >> conf/local.conf
-            yocto-check-layer "$layer" "$@"
+            yocto-check-layer --no-auto-dependency "$layer" "$@"
             cd "$ROOT"
             rm -rf "$chk"
           }

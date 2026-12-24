@@ -12,3 +12,8 @@ RK3566 可选功能包组层（`BBFILE_PRIORITY = "12"`，单向依赖 `lubancat
 | `packagegroup-lubancat-tunnel` | `lubancat-reverse-ssh`（通用 systemd 守卫单元，无凭据） | 本层 |
 | `packagegroup-lubancat-gimbal` | `kernel-module-gimbal-pwm` + `lubancat-gimbal-autoload` | 公开仓 `rk3566-apps/drivers/gimbal-pwm` |
 | `packagegroup-lubancat-meetup` | `meetup-demo`（无反向 `/dev/null` 屏蔽底座服务） | 公开仓 `rk3566-apps/apps/meetup-demo` |
+
+## Maintainer & Patches
+
+- Maintainer: rf-s-ca <300875045+rf-s-ca@users.noreply.github.com>
+- Patches: Submit pull requests or patches via https://github.com/rf-s-ca-us/yocto-rk3566

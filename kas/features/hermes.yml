@@ -4,7 +4,7 @@ header:
 repos:
   meta-hermes:
     url: "https://github.com/rf-s-ca-us/meta-hermes.git"
-    commit: "07fc749bd1a93fd79a0ebb352595a7e7e74d8847"
+    commit: "3bd23b661c562a610332f60ce0ef0913a857de0c"
     path: "layers/meta-hermes"
 
 local_conf_header:
