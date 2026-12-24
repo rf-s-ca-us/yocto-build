@@ -90,6 +90,47 @@ for name in ("base", "daily", "meetup"):
         print(f"  ok   {name}: 含 meta-hermes ({repos['meta-hermes']['commit'][:8]}), {sum(1 for v in repos.values() if 'url' in v)} 个外部仓均锁 40 位 SHA")
 PY
 
+echo "== kas bblayers 路径规范化回归校验"
+grep -q 'normalize-kas-bblayers.py' "$ROOT/setup.sh" || {
+	echo "  FAIL setup.sh 未调用 ci/normalize-kas-bblayers.py"
+	exit 1
+}
+grep -q 'normalize-kas-bblayers.py' "$ROOT/.github/workflows/build.yml" || {
+	echo "  FAIL .github/workflows/build.yml 未调用 ci/normalize-kas-bblayers.py"
+	exit 1
+}
+python3 - "$ROOT" <<'PY'
+import os, pathlib, subprocess, tempfile
+
+root = pathlib.Path(os.sys.argv[1])
+script = root / "ci" / "normalize-kas-bblayers.py"
+assert os.access(script, os.X_OK), f"{script} 缺少可执行权限"
+
+with tempfile.TemporaryDirectory() as td:
+    work = pathlib.Path(td) / "repo"
+    build = work / "build"
+    conf = build / "conf"
+    conf.mkdir(parents=True)
+    bblayers = conf / "bblayers.conf"
+    bblayers.write_text(
+        'BBLAYERS ?= " \\\n'
+        '    ${TOPDIR}/../layers/poky/meta \\\n'
+        '    ${TOPDIR}/../meta-lubancat-bsp"\n'
+        'BBPATH ?= "${TOPDIR}"\n'
+        'BBFILES ??= ""\n',
+        encoding="utf-8",
+    )
+    subprocess.run([str(script), str(bblayers), str(build)], check=True)
+    out = bblayers.read_text(encoding="utf-8")
+    want_poky = os.path.normpath(str(build / ".." / "layers" / "poky" / "meta"))
+    want_bsp = os.path.normpath(str(build / ".." / "meta-lubancat-bsp"))
+    assert want_poky in out, f"缺少规范化 poky 路径 {want_poky}:\n{out}"
+    assert want_bsp in out, f"缺少规范化 bsp 路径 {want_bsp}:\n{out}"
+    assert ".." not in out, f"规范化结果仍含 '..':\n{out}"
+    assert 'BBPATH ?= "${TOPDIR}"' in out, f"BBPATH 未原样保留:\n{out}"
+    print("  ok   normalize-kas-bblayers.py 规范化并保留 BBPATH")
+PY
+
 if command -v kas >/dev/null 2>&1; then
 	echo "== kas dump 合并验证"
 	for name in base daily meetup; do

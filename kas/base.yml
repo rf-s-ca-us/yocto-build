@@ -56,4 +56,7 @@ local_conf_header:
     BB_SIGNATURE_HANDLER = "OEBasicHash"
     # OTA bundle 打包直接从 populate_sysroot / WORKDIR 调 rauc-native 与 squashfs-tools-native。
     RM_WORK_EXCLUDE += "rauc-native squashfs-tools-native"
+    # 保留串口 root 空密码恢复能力(与旧 local.conf.sample 行为一致),
+    # 不启用 allow-empty-password,保持 SSH 仅允许公钥认证。
+    EXTRA_IMAGE_FEATURES ?= "empty-root-password"
     LUBANCAT_FEATURES ?= ""

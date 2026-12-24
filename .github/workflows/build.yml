@@ -205,6 +205,9 @@ jobs:
           export KAS_WORK_DIR="$GITHUB_WORKSPACE"
           export KAS_BUILD_DIR="$GITHUB_WORKSPACE/build"
           kas checkout "$KAS_FILES"
+          "$GITHUB_WORKSPACE/ci/normalize-kas-bblayers.py" "$KAS_BUILD_DIR/conf/bblayers.conf" "$KAS_BUILD_DIR"
+          echo "=== bblayers.conf ==="
+          cat "$KAS_BUILD_DIR/conf/bblayers.conf"
 
           # 追加 CI 运行期参数(不写进仓库 YAML)。
           OTA_VERSION="${{ github.run_number }}-$(git rev-parse --short=8 HEAD)"

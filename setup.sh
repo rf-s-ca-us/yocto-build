@@ -12,4 +12,7 @@ if ! command -v kas >/dev/null 2>&1; then
 fi
 
 cd "$ROOT"
-exec kas checkout "$PROFILE"
+export KAS_WORK_DIR=${KAS_WORK_DIR:-$ROOT}
+export KAS_BUILD_DIR=${KAS_BUILD_DIR:-$ROOT/build}
+kas checkout "$PROFILE"
+"$ROOT/ci/normalize-kas-bblayers.py" "$KAS_BUILD_DIR/conf/bblayers.conf" "$KAS_BUILD_DIR"
