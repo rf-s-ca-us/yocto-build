@@ -1,0 +1,6 @@
+header:
+  version: 14
+
+local_conf_header:
+  20-hw-display: |
+    LUBANCAT_HW_DISPLAY = "hdmi"

@@ -1,0 +1,59 @@
+header:
+  version: 14
+
+machine: rk3566-lubancat
+distro: lubancat
+target:
+  - lubancat-image-base
+
+repos:
+  yocto-rk3566:
+    layers:
+      meta-lubancat-bsp:
+      meta-lubancat-base:
+      meta-lubancat-features:
+
+  poky:
+    url: "https://github.com/yoctoproject/poky.git"
+    commit: "b2c16f1e69130558574e1363aff944647fa9cd11"
+    path: "layers/poky"
+    layers:
+      meta:
+      meta-poky:
+
+  meta-openembedded:
+    url: "https://github.com/openembedded/meta-openembedded.git"
+    commit: "bec755063a8b5da65df626f5749496aadaa4f4bb"
+    path: "layers/meta-openembedded"
+    layers:
+      meta-oe:
+      meta-python:
+      meta-networking:
+      meta-filesystems:
+
+  meta-rockchip:
+    url: "https://github.com/JeffyCN/meta-rockchip.git"
+    commit: "0d2f157767af62c43acca2f82b8d51cb99aa257a"
+    path: "layers/meta-rockchip"
+
+  meta-virtualization:
+    url: "https://git.yoctoproject.org/meta-virtualization"
+    commit: "f980aefbc8b3eeafb8d144e7fdac3c3b701a4fea"
+    path: "layers/meta-virtualization"
+
+  meta-rauc:
+    url: "https://github.com/rauc/meta-rauc.git"
+    commit: "d63878f20eba7a85ecf53566e7a3377e78bb46ac"
+    path: "layers/meta-rauc"
+
+local_conf_header:
+  10-base: |
+    INHERIT += "rm_work"
+    BB_NUMBER_THREADS = "4"
+    PARALLEL_MAKE = "-j 4"
+    # 关闭本地 hashserve,保证跨 CI 轮次的朴素 task hash 与 R2 sstate 稳定命中。
+    BB_HASHSERVE = ""
+    BB_SIGNATURE_HANDLER = "OEBasicHash"
+    # OTA bundle 打包直接从 populate_sysroot / WORKDIR 调 rauc-native 与 squashfs-tools-native。
+    RM_WORK_EXCLUDE += "rauc-native squashfs-tools-native"
+    LUBANCAT_FEATURES ?= ""

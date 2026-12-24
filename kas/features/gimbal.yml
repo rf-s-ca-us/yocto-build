@@ -1,0 +1,8 @@
+header:
+  version: 14
+
+local_conf_header:
+  30-feature-gimbal: |
+    LUBANCAT_FEATURES:append = " gimbal"
+    LUBANCAT_HW_GIMBAL = "1"
+    CORE_IMAGE_EXTRA_INSTALL += "packagegroup-lubancat-gimbal"

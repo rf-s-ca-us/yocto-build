@@ -1,0 +1,15 @@
+header:
+  version: 14
+
+repos:
+  meta-hermes:
+    url: "https://github.com/rf-s-ca-us/meta-hermes.git"
+    commit: "07fc749bd1a93fd79a0ebb352595a7e7e74d8847"
+    path: "layers/meta-hermes"
+
+local_conf_header:
+  30-feature-hermes: |
+    LUBANCAT_FEATURES:append = " hermes"
+    CORE_IMAGE_EXTRA_INSTALL += "packagegroup-hermes"
+    # ffmpeg(oe-core)带 commercial 许可旗标;仅启用 hermes 时按需放开。
+    LICENSE_FLAGS_ACCEPTED:append = " commercial"

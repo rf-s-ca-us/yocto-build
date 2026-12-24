@@ -15,7 +15,7 @@ import pathlib
 import sys
 
 PATCH = pathlib.Path(__file__).resolve().parents[1] / (
-    "meta-lubancat/recipes-bsp/u-boot/files/0002-rk3568-ab-slot-boot.patch"
+    "meta-lubancat-bsp/recipes-bsp/u-boot/files/0002-rk3568-ab-slot-boot.patch"
 )
 
 # The script shipped on build #88. break does not stop the loop, so

@@ -120,10 +120,7 @@ for p in \
 	/etc/rauc/keyring.pem \
 	/etc/ota-version \
 	/etc/systemd/system/rauc.service.d/10-lubancat-data.conf \
-	/etc/systemd/system/default.target.wants/podman-restart.service \
-	/etc/systemd/system/multi-user.target.wants/vps1-reverse-ssh.service \
-	/etc/systemd/system/multi-user.target.wants/mihomo.service \
-	/etc/systemd/system/multi-user.target.wants/hermes-gateway.service
+	/etc/systemd/system/default.target.wants/podman-restart.service
 do
 	if ! ext4_exists "$p"; then
 		echo "::error::rootfs 缺 $p"
@@ -146,7 +143,9 @@ for unit in \
 	lubancat-format-data.service \
 	lubancat-data-seal.service \
 	lubancat-persistent.service \
-	vps1-reverse-ssh.service \
+	lubancat-mode-base.target \
+	lubancat-mode-vision.target \
+	lubancat-mode-meetup.target \
 	podman-restart.service.d/10-lubancat.conf
 do
 	check_any_path "$unit" \
@@ -154,6 +153,8 @@ do
 		"/usr/lib/systemd/system/$unit" \
 		"/etc/systemd/system/$unit"
 done
+
+check_any_path "lubancat-quadlet-modes/lubancat-mode" /usr/local/bin/lubancat-mode
 
 # 6. /etc/fstab 必须等待空白 data 分区格式化
 if ext4_exists /etc/fstab; then

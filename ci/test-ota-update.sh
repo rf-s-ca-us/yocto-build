@@ -5,7 +5,7 @@
 set -eu
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
-SCRIPT=$ROOT/meta-lubancat/recipes-core/ota/files/ota-update
+SCRIPT=$ROOT/meta-lubancat-base/recipes-core/ota/files/ota-update
 
 fail=0
 

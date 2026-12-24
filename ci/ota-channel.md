@@ -57,7 +57,7 @@ bundle 先传 → latest.json 后传(S3 单对象 PUT 原子)。读侧要么看�
   plain 的流式安装("Bundle format 'plain' not supported in streaming mode",
   src/bundle.c check_bundle)⇒ 无得选。
 - 签名是固定密钥对,不再每轮自签。公钥证书
-  `meta-lubancat/recipes-core/ota/files/keyring.pem`(CN=`yocto-rk3566-ota`,
+  `meta-lubancat-base/recipes-core/ota/files/keyring.pem`(CN=`yocto-rk3566-ota`,
   SHA-256 `3C:4C:D5:4B:43:61:50:C9:36:22:86:CE:1A:51:B4:3F:14:79:B9:10:28:21:6E:73:DA:63:5E:EA:17:16:EE:3A`)
   以 0644 装进镜像 `/etc/rauc/keyring.pem`,`[keyring] path=` 指向它。私钥只在
   GitHub Secret `RAUC_SIGNING_KEY`:原文 PEM,或没有 `-----BEGIN` 的 base64 PEM。
@@ -70,7 +70,7 @@ bundle 先传 → latest.json 后传(S3 单对象 PUT 原子)。读侧要么看�
 - verity 安装需要内核 DM_VERITY 链路(RAUC src/dm.c 走 /dev/mapper/control 直调;
   hash 默认 sha256,Kconfig 不随 DM_VERITY 自动选)。vendor defconfig @ ea9e2a93
   缺 MD/BLK_DEV_DM/DM_VERITY/CRYPTO_SHA256,已由
-  `meta-lubancat/recipes-kernel/linux/files/ota.cfg` 补齐并纳入 CI「内核配置自查」
+  `meta-lubancat-base/recipes-kernel/linux/files/ota.cfg` 补齐并纳入 CI「内核配置自查」
   断言。**内核项未上板实测,§C1 见分晓。**
 - 同一条流式路径还要 `CONFIG_BLK_DEV_NBD=y`(编进内核,不是模块)。RAUC 挂
   bundle 时解析 nbd netlink,这一步之前不会 modprobe。

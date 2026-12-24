@@ -6,9 +6,9 @@ set -eu
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
-CERT=$ROOT/meta-lubancat/recipes-core/ota/files/keyring.pem
-CONF=$ROOT/meta-lubancat/recipes-core/ota/files/system.conf
-RECIPE=$ROOT/meta-lubancat/recipes-core/ota/lubancat-rauc-conf_1.0.bb
+CERT=$ROOT/meta-lubancat-base/recipes-core/ota/files/keyring.pem
+CONF=$ROOT/meta-lubancat-base/recipes-core/ota/files/system.conf
+RECIPE=$ROOT/meta-lubancat-base/recipes-core/ota/lubancat-rauc-conf_1.0.bb
 WORKFLOW=$ROOT/.github/workflows/build.yml
 PREPARE=$ROOT/ci/prepare-rauc-signing-key.sh
 CHECK=$ROOT/ci/check-image-rauc-keyring.sh
@@ -312,7 +312,7 @@ fi
 for needle in \
 	'ci/prepare-rauc-signing-key.sh' \
 	'unset RAUC_SIGNING_KEY' \
-	'ci/check-image-rauc-keyring.sh' \
+	'ci/checks/run.sh' \
 	'multipart_chunksize = 64MB' \
 	'max_concurrent_requests = 4' \
 	'update.raucb 上传失败'
@@ -324,6 +324,12 @@ do
 		fail=1
 	fi
 done
+if grep -q -F 'ci/check-image-rauc-keyring.sh' "$ROOT/ci/checks/base.sh"; then
+	printf '  ok   ci/checks/base.sh 含 ci/check-image-rauc-keyring.sh\n'
+else
+	echo "  FAIL ci/checks/base.sh 缺 ci/check-image-rauc-keyring.sh"
+	fail=1
+fi
 if grep -q 'ota-ephemeral-' "$WORKFLOW" || grep -q 'openssl req -x509' "$WORKFLOW"; then
 	echo "  FAIL workflow 仍在生成一次性证书"
 	fail=1

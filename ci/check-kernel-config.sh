@@ -19,9 +19,10 @@ case "$ROOT" in
 *) ROOT=$(CDPATH= cd -- "$ROOT" && pwd) ;;
 esac
 
-FRAG_CONTAINER=$REPO/meta-lubancat/recipes-kernel/linux/files/container.cfg
-FRAG_OTA=$REPO/meta-lubancat/recipes-kernel/linux/files/ota.cfg
-FRAG_DISPLAY=$REPO/meta-lubancat/recipes-kernel/linux/files/display.cfg
+FRAG_CONTAINER=$REPO/meta-lubancat-base/recipes-kernel/linux/files/container.cfg
+FRAG_OTA=$REPO/meta-lubancat-base/recipes-kernel/linux/files/ota.cfg
+FRAG_DISPLAY=$REPO/meta-lubancat-bsp/recipes-kernel/linux/files/display.cfg
+HW_DISPLAY=${LUBANCAT_HW_DISPLAY:-mipi7}
 CODE=${BITBAKE_CODE:-}
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
@@ -211,7 +212,13 @@ fi
 fail=0
 miss=""
 expected=0
-for frag in "$FRAG_CONTAINER" "$FRAG_OTA" "$FRAG_DISPLAY"; do
+frags="$FRAG_CONTAINER $FRAG_OTA"
+label="container.cfg + ota.cfg"
+if [ "$HW_DISPLAY" = "mipi7" ]; then
+	frags="$frags $FRAG_DISPLAY"
+	label="$label + display.cfg"
+fi
+for frag in $frags; do
 	[ -f "$frag" ] || {
 		note "::error::找不到 fragment:$frag"
 		exit 1
@@ -230,8 +237,8 @@ if ! grep -q '^CONFIG_PANIC_TIMEOUT=10$' "$cfg"; then
 	note "::error::CONFIG_PANIC_TIMEOUT 不是 10 —— panic 不重启,回退网失效"
 	fail=1
 fi
-# 禁止 framebuffer console 抢写 /dev/fb0 HUD。
-if grep -q '^CONFIG_FRAMEBUFFER_CONSOLE=y$' "$cfg"; then
+# 仅 mipi7 变体禁止 framebuffer console 抢写 /dev/fb0 HUD。
+if [ "$HW_DISPLAY" = "mipi7" ] && grep -q '^CONFIG_FRAMEBUFFER_CONSOLE=y$' "$cfg"; then
 	note "::error::CONFIG_FRAMEBUFFER_CONSOLE=y 会把控制台光标刷在 /dev/fb0 HUD 上"
 	fail=1
 fi
@@ -240,10 +247,10 @@ if [ -n "$miss" ]; then
 fi
 
 {
-	echo "### 内核配置自查"
+	echo "### 内核配置自查 ($HW_DISPLAY)"
 	echo "来源: $cfg"
 	if [ "$fail" -eq 0 ]; then
-		echo "container.cfg + ota.cfg + display.cfg 共 $expected 项全部落进 .config。"
+		echo "$label 共 $expected 项全部落进 .config。"
 	else
 		echo "缺:$miss"
 	fi

@@ -6,10 +6,10 @@ set -eu
 # shellcheck disable=SC1007
 REPO=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 CHECK=$REPO/ci/check-boot-slot.sh
-CONF=$REPO/meta-lubancat/recipes-core/ota/files/system.conf
-OTA_BB=$REPO/meta-lubancat/recipes-core/ota/lubancat-ota_1.0.bb
+CONF=$REPO/meta-lubancat-base/recipes-core/ota/files/system.conf
+OTA_BB=$REPO/meta-lubancat-base/recipes-core/ota/lubancat-ota_1.0.bb
 WORKFLOW=$REPO/.github/workflows/build.yml
-PATCH=$REPO/meta-lubancat/recipes-bsp/u-boot/files/0003-rk3568-ab-boot-partition.patch
+PATCH=$REPO/meta-lubancat-bsp/recipes-bsp/u-boot/files/0003-rk3568-ab-boot-partition.patch
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -103,7 +103,7 @@ expect "workflow 跑 check-boot-slot.sh" 0 grep -q 'ci/check-boot-slot\.sh' "$WO
 expect "workflow 打 [image.boot]" 0 grep -q '\[image\.boot\]' "$WORKFLOW"
 expect "workflow 用 compatible=lubancat-rk3566-v2" 0 grep -q 'compatible=lubancat-rk3566-v2' "$WORKFLOW"
 expect "workflow 推 ota/stable-v2/" 0 grep -q 'ota/stable-v2/' "$WORKFLOW"
-expect "image recipe 设 IMAGE_ROOTFS_ALIGNMENT=4 (4 KiB 块级差分对齐)" 0 grep -q '^IMAGE_ROOTFS_ALIGNMENT = "4"$' "$REPO/meta-lubancat/recipes-core/images/lubancat-image-minimal.bb"
+expect "image recipe 设 IMAGE_ROOTFS_ALIGNMENT=4 (4 KiB 块级差分对齐)" 0 grep -q '^IMAGE_ROOTFS_ALIGNMENT = "4"$' "$REPO/meta-lubancat-base/recipes-core/images/lubancat-image-base.bb"
 
 [ "$fail" -eq 0 ] && echo "ok"
 exit "$fail"

@@ -1,0 +1,3 @@
+[Unit]
+Description=LubanCat Runtime Mode: Meetup (7-inch MIPI display HUD)
+Conflicts=lubancat-mode-base.target lubancat-mode-vision.target

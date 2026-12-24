@@ -5,9 +5,12 @@
 !/setup.sh
 !/LICENSE
 !/LICENSES/
-!/meta-lubancat/
+!/kas/
+!/meta-lubancat-bsp/
+!/meta-lubancat-base/
+!/meta-lubancat-features/
 !/ci/
 !/.github/
 !/docs/
 
-# setup.sh 拉下来的第三方 layer 与 bitbake 产物都落在被忽略的路径下
+# kas 拉下来的第三方/外部 layer 与 bitbake 产物都落在被忽略的路径下

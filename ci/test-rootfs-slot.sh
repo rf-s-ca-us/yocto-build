@@ -26,9 +26,9 @@ expect() {
 }
 
 CHECK=$ROOT/ci/check-rootfs-slot.sh
-WKS=$ROOT/meta-lubancat/wic/lubancat-ab.wks.in
-RECIPE=$ROOT/meta-lubancat/recipes-core/images/lubancat-image-minimal.bb
-FRAG=$ROOT/meta-lubancat/recipes-kernel/linux/files/ota.cfg
+WKS=$ROOT/meta-lubancat-bsp/wic/lubancat-ab.wks.in
+RECIPE=$ROOT/meta-lubancat-base/recipes-core/images/lubancat-image-base.bb
+FRAG=$ROOT/meta-lubancat-base/recipes-kernel/linux/files/ota.cfg
 
 # 13459188 扇区 × 512。已烧录板子的 mmcblk0p3 / p4。
 SLOT_BYTES=6891104256
@@ -181,8 +181,8 @@ fi
 if grep -q 'IMAGE_OVERHEAD_FACTOR = "1.3"' "$RECIPE" \
 	&& grep -q 'IMAGE_ROOTFS_EXTRA_SPACE = "524288"' "$RECIPE" \
 	&& grep -q 'd.setVar("IMAGE_ROOTFS_MAXSIZE", str(slot))' "$RECIPE" \
-	&& grep -q '../../wic/lubancat-ab.wks.in' "$RECIPE"; then
-	echo "  ok   自适应生成(1.3x + 512 MiB),上限 = 槽位(源自 wks)"
+	&& grep -q 'bb.utils.which(d.getVar("BBPATH"), os.path.join("wic", wks_file))' "$RECIPE"; then
+	echo "  ok   自适应生成(1.3x + 512 MiB),上限 = 槽位(通过 BBPATH 动态定位 wks)"
 else
 	echo "  FAIL image recipe 没有按自适应余量 + 槽位上限设置"
 	fail=1
@@ -198,14 +198,11 @@ else
 	fail=1
 fi
 
-# recipe 相对路径真能打开这份 wks。
-recipe_wks=$ROOT/meta-lubancat/recipes-core/images/../../wic/lubancat-ab.wks.in
-# shellcheck disable=SC1007
-recipe_wks_dir=$(CDPATH= cd -- "$(dirname "$recipe_wks")" && pwd)
-if [ "$recipe_wks_dir/$(basename "$recipe_wks")" = "$WKS" ]; then
-	echo "  ok   recipe 里的 wks 相对路径指向真源"
+# BSP 层的 wks 真源存在且路径一致。
+if [ -f "$WKS" ]; then
+	echo "  ok   BSP 层 wks 真源就位"
 else
-	echo "  FAIL recipe 的 wks 相对路径对不上"
+	echo "  FAIL 找不到 BSP 层 wks 真源: $WKS"
 	fail=1
 fi
 

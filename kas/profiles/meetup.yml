@@ -1,0 +1,7 @@
+header:
+  version: 14
+
+includes:
+  - ../base.yml
+  - ../hw/mipi7.yml
+  - ../features/meetup.yml
