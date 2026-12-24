@@ -167,7 +167,7 @@ jobs:
           echo "OTA_CHANNEL=$ota_ch" >> "$GITHUB_ENV"
 
           # 从 kas dump 单一真源提取本次构建的硬件与 Feature 开关,供动态门禁使用。
-          kas dump "$kas_files" > /tmp/kas-dump.yml
+          kas dump --skip repo_setup_loop --skip repos_checkout --skip repos_apply_patches "$kas_files" > /tmp/kas-dump.yml
           python3 - <<'PY' >> "$GITHUB_ENV"
           import re, yaml
           data = yaml.safe_load(open("/tmp/kas-dump.yml", encoding="utf-8"))

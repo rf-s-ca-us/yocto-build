@@ -27,8 +27,10 @@ def load_includes(p):
     if have_yaml:
         data = yaml.safe_load(txt)
         assert isinstance(data, dict) and data.get("header", {}).get("version") == 14, f"{p}: 缺少 header.version: 14"
-        return data, data.get("includes", []) or []
+        assert "includes" not in data, f"{p}: includes 必须写在 header: 下,不得写在顶层"
+        return data, data["header"].get("includes", []) or []
     assert "version: 14" in txt, f"{p}: 缺少 version: 14"
+    assert not re.search(r"^includes:\s*$", txt, re.M), f"{p}: includes 必须写在 header: 下"
     inc = re.findall(r"^\s*-\s+([^\s#]+\.yml)\s*$", txt, re.M)
     return txt, inc
 
@@ -63,7 +65,7 @@ def collect_repos(p, seen=None):
                     if m2:
                         repos[cur][m2.group(1)] = m2.group(2)
     for rel in inc:
-        repos.update(collect_repos(p.parent / rel, seen))
+        repos.update(collect_repos(root / rel, seen))
     return repos
 
 for f in files:
@@ -91,7 +93,7 @@ PY
 if command -v kas >/dev/null 2>&1; then
 	echo "== kas dump 合并验证"
 	for name in base daily meetup; do
-		out=$(kas dump "kas/profiles/${name}.yml")
+		out=$(kas dump --skip repo_setup_loop --skip repos_checkout --skip repos_apply_patches "kas/profiles/${name}.yml")
 		case "$name" in
 		base | meetup)
 			if printf '%s\n' "$out" | grep -q 'meta-hermes'; then

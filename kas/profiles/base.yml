@@ -1,6 +1,5 @@
 header:
   version: 14
-
-includes:
-  - ../base.yml
-  - ../hw/headless.yml
+  includes:
+    - kas/base.yml
+    - kas/hw/headless.yml

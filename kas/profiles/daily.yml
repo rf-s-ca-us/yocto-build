@@ -1,10 +1,9 @@
 header:
   version: 14
-
-includes:
-  - ../base.yml
-  - ../hw/mipi7.yml
-  - ../features/hermes.yml
-  - ../features/devtools.yml
-  - ../features/tunnel.yml
-  - ../features/gimbal.yml
+  includes:
+    - kas/base.yml
+    - kas/hw/mipi7.yml
+    - kas/features/hermes.yml
+    - kas/features/devtools.yml
+    - kas/features/tunnel.yml
+    - kas/features/gimbal.yml
