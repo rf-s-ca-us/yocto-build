@@ -6,8 +6,7 @@ meetup-ota 已薄封装为调用 ota-device-service 的 otactl，meetup-display 
 LICENSE = "MIT & Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=78aacbba87ca7f29bc1dbf80dcf79957"
 
-# 注：待 rk3566-apps 的 feat/ota-device-service-and-modes 合入 main 后，将 branch 恢复为 main。
-SRC_URI = "git://github.com/rf-s-ca-us/rk3566-apps.git;protocol=https;branch=feat/ota-device-service-and-modes \
+SRC_URI = "git://github.com/rf-s-ca-us/rk3566-apps.git;protocol=https;branch=main \
            file://meetup-display.service"
 SRCREV = "a51d4e646551e9a39492b797088b4e0608505de2"
 

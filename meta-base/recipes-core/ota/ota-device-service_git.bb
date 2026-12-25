@@ -10,7 +10,7 @@ GO_IMPORT = "github.com/rf-s-ca-us/ota-device-service"
 SRC_URI = "git://github.com/rf-s-ca-us/ota-device-service.git;protocol=https;branch=main;destsuffix=git/src/${GO_IMPORT} \
            file://10-persistent.conf \
 "
-SRCREV = "782e3c9c6f2abced42774f36a6dba39086c1ab94"
+SRCREV = "d17e8119ca502bdaf7120bfda4a88e905d0b34d6"
 
 S = "${WORKDIR}/git/src/${GO_IMPORT}"
 
