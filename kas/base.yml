@@ -2,16 +2,20 @@ header:
   version: 14
 
 machine: rk3566-lubancat
-distro: lubancat
+distro: os-base
 target:
-  - lubancat-image-base
+  - os-image-base
 
 repos:
-  yocto-rk3566:
+  yocto-build:
     layers:
-      meta-lubancat-bsp:
-      meta-lubancat-base:
-      meta-lubancat-features:
+      meta-base:
+      meta-features:
+
+  meta-lubancat-bsp:
+    url: "https://github.com/rf-s-ca-us/meta-lubancat-bsp.git"
+    commit: "51b6b3116170fdf52638ef1b60f0d6b0d23122bd"
+    path: "layers/meta-lubancat-bsp"
 
   poky:
     url: "https://github.com/yoctoproject/poky.git"

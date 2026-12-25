@@ -119,7 +119,9 @@ for p in \
 	/etc/rauc/system.conf \
 	/etc/rauc/keyring.pem \
 	/etc/ota-version \
+	/etc/ota-device/config.json \
 	/etc/systemd/system/rauc.service.d/10-lubancat-data.conf \
+	/etc/systemd/system/otad.service.d/10-persistent.conf \
 	/etc/systemd/system/default.target.wants/podman-restart.service
 do
 	if ! ext4_exists "$p"; then
@@ -128,24 +130,23 @@ do
 	fi
 done
 
-# libexec 与 systemd unit 路径兼容 /usr/libexec 与 /lib/systemd/system 或 /usr/lib/systemd/system
-check_any_path "lubancat-ota/ota-update" /usr/libexec/lubancat-ota/ota-update
-check_any_path "lubancat-ota/ota-selfcheck" /usr/libexec/lubancat-ota/ota-selfcheck
+# 独立 OTA 守护服务、持久化脚本与 systemd unit 路径
+check_any_path "ota-device-service/otad" /usr/sbin/otad
+check_any_path "ota-device-service/otactl" /usr/bin/otactl
 check_any_path "lubancat-persistent/format-data-if-empty" /usr/libexec/lubancat-persistent/format-data-if-empty
 check_any_path "lubancat-persistent/mount-persistent" /usr/libexec/lubancat-persistent/mount-persistent
 check_any_path "lubancat-persistent/rauc-slot-hook" /usr/libexec/lubancat-persistent/rauc-slot-hook
 check_any_path "lubancat-persistent/seal-data-store" /usr/libexec/lubancat-persistent/seal-data-store
 
 for unit in \
-	lubancat-ota.service \
-	lubancat-ota.timer \
-	lubancat-ota-selfcheck.service \
+	otad.service \
 	lubancat-format-data.service \
 	lubancat-data-seal.service \
 	lubancat-persistent.service \
 	lubancat-mode-base.target \
 	lubancat-mode-vision.target \
 	lubancat-mode-meetup.target \
+	lubancat-workload.slice \
 	podman-restart.service.d/10-lubancat.conf
 do
 	check_any_path "$unit" \

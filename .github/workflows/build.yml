@@ -21,7 +21,7 @@ on:
         default: ""
       target:
         description: bitbake 目标
-        default: lubancat-image-base
+        default: os-image-base
       publish_ota:
         description: 成功后是否推 R2 OTA 渠道并改写 latest.json。默认否,只留 Actions artifact。
         type: boolean
@@ -55,6 +55,20 @@ jobs:
       build_mode: ${{ steps.decide.outputs.build_mode }}
     steps:
       - uses: actions/checkout@v4
+      - name: 拉取 kas/base.yml 锁定的 meta-lubancat-bsp
+        run: |
+          bsp_sha=$(python3 -c '
+          import re, pathlib
+          txt = pathlib.Path("kas/base.yml").read_text(encoding="utf-8")
+          m = re.search(r"meta-lubancat-bsp:.*?commit:\s*\"([0-9a-f]{40})\"", txt, re.S)
+          assert m, "missing meta-lubancat-bsp commit SHA in kas/base.yml"
+          print(m.group(1))
+          ')
+          mkdir -p layers
+          git init layers/meta-lubancat-bsp
+          git -C layers/meta-lubancat-bsp remote add origin https://github.com/rf-s-ca-us/meta-lubancat-bsp.git
+          git -C layers/meta-lubancat-bsp fetch --depth 1 origin "$bsp_sha"
+          git -C layers/meta-lubancat-bsp checkout --detach FETCH_HEAD
       - name: 安装 kas 并校验全部 profile 合并
         run: |
           python3 -m venv "$HOME/.kas-venv"
@@ -71,12 +85,11 @@ jobs:
           python3 ci/test-ab-boot.py
       - name: RAUC 签名密钥与镜像 keyring 自测
         run: ci/test-rauc-signing-key.sh
-      - name: 内核配置片段、OTA 客户端与槽位自测
+      - name: 内核配置片段与槽位自测
         run: |
           ci/test-ci-guards.sh
           ci/test-rootfs-slot.sh
           ci/test-boot-slot.sh
-          ci/test-ota-update.sh
       - name: 判断要不要编镜像
         id: decide
         env:
@@ -244,7 +257,7 @@ jobs:
           bitbake-layers show-appends linux-rockchip
           set +e
           bb_targets="$TARGET"
-          if [ "$TARGET" = "lubancat-image-base" ]; then
+          if [ "$TARGET" = "os-image-base" ]; then
             bb_targets="$TARGET rauc-native squashfs-tools-native"
           fi
           # shellcheck disable=SC2086
@@ -390,9 +403,9 @@ jobs:
             cd "$ROOT"
             rm -rf "$chk"
           }
-          run_one "$ROOT/meta-lubancat-bsp" --dependency "$ROOT/layers/meta-openembedded/meta-oe" "$ROOT/layers/meta-rockchip"
-          run_one "$ROOT/meta-lubancat-base" --dependency "$ROOT/layers/meta-openembedded/meta-oe" "$ROOT/layers/meta-openembedded/meta-python" "$ROOT/layers/meta-openembedded/meta-networking" "$ROOT/layers/meta-openembedded/meta-filesystems" "$ROOT/layers/meta-rockchip" "$ROOT/layers/meta-virtualization" "$ROOT/layers/meta-rauc" "$ROOT/meta-lubancat-bsp"
-          run_one "$ROOT/meta-lubancat-features" --dependency "$ROOT/layers/meta-openembedded/meta-oe" "$ROOT/layers/meta-openembedded/meta-python" "$ROOT/layers/meta-openembedded/meta-networking" "$ROOT/layers/meta-openembedded/meta-filesystems" "$ROOT/layers/meta-rockchip" "$ROOT/layers/meta-virtualization" "$ROOT/layers/meta-rauc" "$ROOT/meta-lubancat-bsp" "$ROOT/meta-lubancat-base"
+          run_one "$ROOT/layers/meta-lubancat-bsp" --dependency "$ROOT/layers/meta-openembedded/meta-oe" "$ROOT/layers/meta-rockchip"
+          run_one "$ROOT/meta-base" --dependency "$ROOT/layers/meta-openembedded/meta-oe" "$ROOT/layers/meta-openembedded/meta-python" "$ROOT/layers/meta-openembedded/meta-networking" "$ROOT/layers/meta-openembedded/meta-filesystems" "$ROOT/layers/meta-virtualization" "$ROOT/layers/meta-rauc"
+          run_one "$ROOT/meta-features" --dependency "$ROOT/layers/meta-openembedded/meta-oe" "$ROOT/layers/meta-openembedded/meta-python" "$ROOT/layers/meta-openembedded/meta-networking" "$ROOT/layers/meta-openembedded/meta-filesystems" "$ROOT/layers/meta-virtualization" "$ROOT/layers/meta-rauc" "$ROOT/meta-base"
           if [ -d "$ROOT/layers/meta-hermes" ]; then
             run_one "$ROOT/layers/meta-hermes" --dependency "$ROOT/layers/meta-openembedded/meta-oe"
           fi
@@ -501,7 +514,7 @@ jobs:
 
           ep="${{ secrets.R2_ENDPOINT }}"
           bucket="${{ vars.R2_BUCKET }}"
-          cert="${GITHUB_WORKSPACE}/meta-lubancat-base/recipes-core/ota/files/keyring.pem"
+          cert="${GITHUB_WORKSPACE}/layers/meta-lubancat-bsp/recipes-core/rauc-conf/files/keyring.pem"
           sign_key=$(mktemp)
           chmod 600 "$sign_key"
           trap 'rm -f "$sign_key"' EXIT
@@ -529,8 +542,8 @@ jobs:
           mkdir -p "$in_dir" "$(dirname "$out_file")"
           ln -f "$(readlink -f "$rootfs")" "$in_dir/rootfs.ext4" 2>/dev/null || cp -L "$rootfs" "$in_dir/rootfs.ext4"
           ln -f "$(readlink -f "$bootimg")" "$in_dir/boot.img" 2>/dev/null || cp -L "$bootimg" "$in_dir/boot.img"
-          cp meta-lubancat-base/recipes-core/persistent/files/rauc-slot-hook "$in_dir/rauc-slot-hook"
-          cp meta-lubancat-base/recipes-core/persistent/files/persistent-common.sh "$in_dir/persistent-common.sh"
+          cp meta-base/recipes-core/persistent/files/rauc-slot-hook "$in_dir/rauc-slot-hook"
+          cp meta-base/recipes-core/persistent/files/persistent-common.sh "$in_dir/persistent-common.sh"
           chmod 0755 "$in_dir/rauc-slot-hook"
           cat > "$in_dir/manifest.raucm" <<EOF
           [update]

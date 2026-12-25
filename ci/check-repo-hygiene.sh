@@ -1,10 +1,11 @@
 #!/bin/sh
-# 仓内源码卫生门禁(验收项 5.6):
-# 断言 yocto-rk3566 内不存在:
+# 仓内源码卫生门禁:
+# 断言 yocto-build 内不存在:
 #   1. vision-station/ 目录
 #   2. hermes-* 或 mihomo 配方(已独立拆至 meta-hermes)
-#   3. 旧的单体 meta-lubancat/ 目录
-#   4. 超过 200 行的自研业务应用或驱动源码(.c/.h/.py,排除 ci/ 测试脚本)
+#   3. 旧的单体 meta-lubancat/ 目录、旧 meta-lubancat-base/features/bsp 目录
+#   4. meta-base/conf/layer.conf 依赖 rockchip 或 lubancat-bsp
+#   5. 超过 200 行的自研业务应用或驱动源码(.c/.h/.py,排除 ci/ 测试脚本)
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -14,17 +15,26 @@ fail=0
 
 echo "== check-repo-hygiene"
 if git ls-files 'vision-station/*' | grep -q .; then
-	echo "  FAIL yocto-rk3566 仍包含 vision-station/ 目录"
+	echo "  FAIL yocto-build 仍包含 vision-station/ 目录"
 	fail=1
 else
 	echo "  ok   无 vision-station/ 目录"
 fi
 
-if git ls-files 'meta-lubancat/*' | grep -q .; then
-	echo "  FAIL 仍残留旧单体 meta-lubancat/ 目录"
+for old in meta-lubancat meta-lubancat-bsp meta-lubancat-base meta-lubancat-features; do
+	if git ls-files "$old/*" | grep -q .; then
+		echo "  FAIL 仍残留旧目录 $old/"
+		fail=1
+	else
+		echo "  ok   无旧目录 $old/"
+	fi
+done
+
+if grep -E 'LAYERDEPENDS.*(rockchip|lubancat-bsp)' meta-base/conf/layer.conf >/dev/null; then
+	echo "  FAIL meta-base/conf/layer.conf 不得依赖 rockchip 或 lubancat-bsp"
 	fail=1
 else
-	echo "  ok   已移除旧单体 meta-lubancat/ 目录"
+	echo "  ok   meta-base 零 Rockchip / LubanCat 依赖"
 fi
 
 bad_recipes=$(git ls-files | grep -E '(^|/)(hermes-[^/]+|mihomo)[^/]*\.bb$' || true)
@@ -50,7 +60,7 @@ if [ "$bad_src" -eq 0 ]; then
 	echo "  ok   无超过 200 行的自研业务/驱动源码文件"
 fi
 
-for layer in meta-lubancat-bsp meta-lubancat-base meta-lubancat-features; do
+for layer in meta-base meta-features; do
 	rmf="$layer/README.md"
 	if [ ! -f "$rmf" ]; then
 		echo "  FAIL 缺少 $rmf"

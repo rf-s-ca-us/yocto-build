@@ -6,9 +6,8 @@
 !/LICENSE
 !/LICENSES/
 !/kas/
-!/meta-lubancat-bsp/
-!/meta-lubancat-base/
-!/meta-lubancat-features/
+!/meta-base/
+!/meta-features/
 !/ci/
 !/.github/
 !/docs/

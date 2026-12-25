@@ -3,6 +3,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+BSP_DIR=$("$ROOT/ci/bsp-dir.sh")
 RUN=$ROOT/ci/checks/run.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -32,39 +33,42 @@ make_fixture() {
 	rm -rf "$dir"
 	mkdir -p \
 		"$dir/root/etc/rauc" \
+		"$dir/root/etc/ota-device" \
 		"$dir/root/etc/systemd/system/rauc.service.d" \
+		"$dir/root/etc/systemd/system/otad.service.d" \
 		"$dir/root/etc/systemd/system/default.target.wants" \
 		"$dir/root/etc/systemd/system/multi-user.target.wants" \
+		"$dir/root/etc/systemd/system/lubancat-mode-meetup.target.wants" \
 		"$dir/root/lib/systemd/system/podman-restart.service.d" \
-		"$dir/root/usr/libexec/lubancat-ota" \
 		"$dir/root/usr/libexec/lubancat-persistent" \
-		"$dir/root/usr/libexec/meetup-demo" \
+		"$dir/root/usr/sbin" \
 		"$dir/root/usr/bin" \
 		"$dir/root/usr/local/bin"
-	cp "$ROOT/meta-lubancat-base/recipes-core/ota/files/system.conf" "$dir/root/etc/rauc/system.conf"
-	cp "$ROOT/meta-lubancat-base/recipes-core/ota/files/keyring.pem" "$dir/root/etc/rauc/keyring.pem"
+	cp "$BSP_DIR/recipes-core/rauc-conf/files/system.conf" "$dir/root/etc/rauc/system.conf"
+	cp "$BSP_DIR/recipes-core/rauc-conf/files/keyring.pem" "$dir/root/etc/rauc/keyring.pem"
 	chmod 0644 "$dir/root/etc/rauc/system.conf" "$dir/root/etc/rauc/keyring.pem"
-	cp "$ROOT/meta-lubancat-base/recipes-core/ota/files/10-lubancat-data.conf" "$dir/root/etc/systemd/system/rauc.service.d/10-lubancat-data.conf"
+	cp "$BSP_DIR/recipes-core/rauc-conf/files/10-lubancat-data.conf" "$dir/root/etc/systemd/system/rauc.service.d/10-lubancat-data.conf"
+	cp "$ROOT/meta-base/recipes-core/ota/files/10-persistent.conf" "$dir/root/etc/systemd/system/otad.service.d/10-persistent.conf"
+	printf '{}\n' > "$dir/root/etc/ota-device/config.json"
 	printf '123-deadbeef\n' > "$dir/root/etc/ota-version"
 	ln -s /dev/null "$dir/root/etc/systemd/system/rauc-mark-good.service"
 	printf 'LABEL=data /var/lib/containers ext4 defaults,nofail,x-systemd.wants=lubancat-format-data.service 0 2\n' > "$dir/root/etc/fstab"
 	for f in \
-		usr/libexec/lubancat-ota/ota-update \
-		usr/libexec/lubancat-ota/ota-selfcheck \
+		usr/sbin/otad \
+		usr/bin/otactl \
 		usr/libexec/lubancat-persistent/format-data-if-empty \
 		usr/libexec/lubancat-persistent/mount-persistent \
 		usr/libexec/lubancat-persistent/rauc-slot-hook \
 		usr/libexec/lubancat-persistent/seal-data-store \
 		usr/local/bin/lubancat-mode \
-		lib/systemd/system/lubancat-ota.service \
-		lib/systemd/system/lubancat-ota.timer \
-		lib/systemd/system/lubancat-ota-selfcheck.service \
+		lib/systemd/system/otad.service \
 		lib/systemd/system/lubancat-format-data.service \
 		lib/systemd/system/lubancat-data-seal.service \
 		lib/systemd/system/lubancat-persistent.service \
 		lib/systemd/system/lubancat-mode-base.target \
 		lib/systemd/system/lubancat-mode-vision.target \
 		lib/systemd/system/lubancat-mode-meetup.target \
+		lib/systemd/system/lubancat-workload.slice \
 		lib/systemd/system/podman-restart.service.d/10-lubancat.conf \
 		etc/systemd/system/default.target.wants/podman-restart.service
 	do
@@ -76,7 +80,8 @@ crun aarch64 1.0
 podman aarch64 5.0
 rauc aarch64 1.15
 lubancat-rauc-conf aarch64 1.0
-lubancat-ota aarch64 1.0
+ota-device-service aarch64 0.1.0
+lubancat-ota-config aarch64 1.0
 lubancat-persistent aarch64 1.0
 lubancat-containers-conf aarch64 1.0
 lubancat-quadlet-modes aarch64 1.0
@@ -163,9 +168,9 @@ meetup-demo aarch64 1.0
 EOF
 		: > "$dir/root/usr/bin/meetup-display"
 		: > "$dir/root/usr/local/bin/meetup-ota"
-		: > "$dir/root/usr/libexec/meetup-demo/meetup-ota-worker"
 		: > "$dir/root/etc/meetup-ui.json"
-		: > "$dir/root/etc/systemd/system/multi-user.target.wants/meetup-display.service"
+		: > "$dir/root/etc/systemd/system/lubancat-mode-meetup.target.wants/meetup-display.service"
+		: > "$dir/root/etc/systemd/system/multi-user.target.wants/lubancat-mode-meetup.target"
 		cat >> "$dir/base.dts" <<'EOF'
 	dsi@fe070000 {
 		status = "okay";

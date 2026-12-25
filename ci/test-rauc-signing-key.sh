@@ -6,9 +6,10 @@ set -eu
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
-CERT=$ROOT/meta-lubancat-base/recipes-core/ota/files/keyring.pem
-CONF=$ROOT/meta-lubancat-base/recipes-core/ota/files/system.conf
-RECIPE=$ROOT/meta-lubancat-base/recipes-core/ota/lubancat-rauc-conf_1.0.bb
+BSP_DIR=$("$ROOT/ci/bsp-dir.sh")
+CERT=$BSP_DIR/recipes-core/rauc-conf/files/keyring.pem
+CONF=$BSP_DIR/recipes-core/rauc-conf/files/system.conf
+RECIPE=$BSP_DIR/recipes-core/rauc-conf/lubancat-rauc-conf_1.0.bb
 WORKFLOW=$ROOT/.github/workflows/build.yml
 PREPARE=$ROOT/ci/prepare-rauc-signing-key.sh
 CHECK=$ROOT/ci/check-image-rauc-keyring.sh
@@ -74,7 +75,7 @@ else
 	fail=1
 fi
 if grep -R -n -E 'BEGIN (RSA |OPENSSH |ENCRYPTED )?PRIVATE KEY' \
-	meta-lubancat .github ci >/tmp/rauc-sign-priv.out 2>&1; then
+	meta-base meta-features "$BSP_DIR" .github ci >/tmp/rauc-sign-priv.out 2>&1; then
 	echo "  FAIL 仓里出现了私钥"
 	redact /tmp/rauc-sign-priv.out | sed 's/^/       | /'
 	fail=1

@@ -1,0 +1,6 @@
+[Unit]
+Description=LubanCat Heavy Workload Memory Slice
+
+[Slice]
+MemoryHigh=70%
+MemoryMax=85%

@@ -3,7 +3,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-FILES=$ROOT/meta-lubancat-base/recipes-core/persistent/files
+FILES=$ROOT/meta-base/recipes-core/persistent/files
 FMT=$FILES/format-data-if-empty
 HOOK=$FILES/rauc-slot-hook
 COMMON=$FILES/persistent-common.sh
@@ -43,9 +43,7 @@ mode_of() {
 }
 
 echo "== syntax"
-for f in "$FMT" "$HOOK" "$MOUNT" "$COMMON" "$SEAL" \
-	"$ROOT/meta-lubancat-base/recipes-core/ota/files/ota-selfcheck" \
-	"$ROOT/meta-lubancat-base/recipes-core/ota/files/ota-update"; do
+for f in "$FMT" "$HOOK" "$MOUNT" "$COMMON" "$SEAL"; do
 	if sh -n "$f"; then
 		ok "sh -n $(basename "$f")"
 	else

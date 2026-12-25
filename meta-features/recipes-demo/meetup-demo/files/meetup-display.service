@@ -1,0 +1,17 @@
+[Unit]
+Description=Meetup 7-inch MIPI RAUC OTA Fullscreen Display
+After=local-fs.target systemd-udevd.service
+Wants=local-fs.target
+PartOf=lubancat-mode-meetup.target
+Conflicts=lubancat-mode-base.target lubancat-mode-vision.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/meetup-display
+Restart=always
+RestartSec=1
+StartLimitIntervalSec=120
+StartLimitBurst=10
+
+[Install]
+WantedBy=lubancat-mode-meetup.target

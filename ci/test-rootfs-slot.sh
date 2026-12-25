@@ -26,9 +26,11 @@ expect() {
 }
 
 CHECK=$ROOT/ci/check-rootfs-slot.sh
-WKS=$ROOT/meta-lubancat-bsp/wic/lubancat-ab.wks.in
-RECIPE=$ROOT/meta-lubancat-base/recipes-core/images/lubancat-image-base.bb
-FRAG=$ROOT/meta-lubancat-base/recipes-kernel/linux/files/ota.cfg
+BSP_DIR=$("$ROOT/ci/bsp-dir.sh")
+WKS=$BSP_DIR/wic/lubancat-ab.wks.in
+RECIPE=$ROOT/meta-base/recipes-core/images/os-image-base.bb
+BSP_CLASS=$BSP_DIR/classes/lubancat-ab-image.bbclass
+FRAG=$BSP_DIR/recipes-kernel/linux/files/ota.cfg
 
 # 13459188 扇区 × 512。已烧录板子的 mmcblk0p3 / p4。
 SLOT_BYTES=6891104256
@@ -180,21 +182,21 @@ else
 fi
 if grep -q 'IMAGE_OVERHEAD_FACTOR = "1.3"' "$RECIPE" \
 	&& grep -q 'IMAGE_ROOTFS_EXTRA_SPACE = "524288"' "$RECIPE" \
-	&& grep -q 'd.setVar("IMAGE_ROOTFS_MAXSIZE", str(slot))' "$RECIPE" \
-	&& grep -q 'bb.utils.which(d.getVar("BBPATH"), os.path.join("wic", wks_file))' "$RECIPE"; then
-	echo "  ok   自适应生成(1.3x + 512 MiB),上限 = 槽位(通过 BBPATH 动态定位 wks)"
+	&& grep -q 'd.setVar("IMAGE_ROOTFS_MAXSIZE", str(slot))' "$BSP_CLASS" \
+	&& grep -q 'bb.utils.which(d.getVar("BBPATH"), os.path.join("wic", wks_file))' "$BSP_CLASS"; then
+	echo "  ok   自适应生成(1.3x + 512 MiB),上限 = 槽位(BSP IMAGE_CLASSES 动态定位 wks)"
 else
-	echo "  FAIL image recipe 没有按自适应余量 + 槽位上限设置"
+	echo "  FAIL image recipe / BSP class 没有按自适应余量 + 槽位上限设置"
 	fail=1
 fi
-if grep -q 'IMAGE_FSTYPES:remove = "tar.gz"' "$RECIPE" \
-	&& grep -q '^do_image_wic_ufs()' "$RECIPE" \
-	&& grep -q 'LUBANCAT_FLASH_IMAGES' "$RECIPE" \
-	&& grep -q 'gen_rkparameter:prepend()' "${RECIPE}append" \
-	&& grep -q 'gen_rkupdateimg:prepend()' "${RECIPE}append"; then
-	echo "  ok   已禁用冗余 tar.gz 与 do_image_wic_ufs,并接好 OTA 快轨开关"
+if grep -q 'IMAGE_FSTYPES:remove = "tar.gz"' "$BSP_CLASS" \
+	&& grep -q '^do_image_wic_ufs()' "$BSP_CLASS" \
+	&& grep -q 'LUBANCAT_FLASH_IMAGES' "$BSP_CLASS" \
+	&& grep -q 'gen_rkparameter:prepend()' "$BSP_CLASS" \
+	&& grep -q 'gen_rkupdateimg:prepend()' "$BSP_CLASS"; then
+	echo "  ok   BSP class 已禁用冗余 tar.gz 与 do_image_wic_ufs,并接好 OTA 快轨开关"
 else
-	echo "  FAIL image recipe/bbappend 缺少瘦身或 OTA 快轨开关"
+	echo "  FAIL BSP class 缺少瘦身或 OTA 快轨开关"
 	fail=1
 fi
 

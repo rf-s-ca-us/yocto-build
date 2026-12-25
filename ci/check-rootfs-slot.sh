@@ -18,7 +18,8 @@ set -eu
 # CDPATH= 只作用于这一次 cd。
 # shellcheck disable=SC1007
 REPO=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-WKS=$REPO/meta-lubancat-bsp/wic/lubancat-ab.wks.in
+BSP_DIR=$("$REPO/ci/bsp-dir.sh")
+WKS=$BSP_DIR/wic/lubancat-ab.wks.in
 PRINT_ONLY=0
 WIC=
 DUMP=

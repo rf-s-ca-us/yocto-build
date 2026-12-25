@@ -14,9 +14,13 @@ not a substitute for the board's serial log.
 import pathlib
 import sys
 
-PATCH = pathlib.Path(__file__).resolve().parents[1] / (
-    "meta-lubancat-bsp/recipes-bsp/u-boot/files/0002-rk3568-ab-slot-boot.patch"
-)
+_ROOT = pathlib.Path(__file__).resolve().parents[1]
+_BSP_CANDIDATES = [
+    _ROOT / "layers" / "meta-lubancat-bsp",
+    _ROOT.parent / "meta-lubancat-bsp",
+]
+_BSP_DIR = next((p for p in _BSP_CANDIDATES if p.is_dir()), _BSP_CANDIDATES[0])
+PATCH = _BSP_DIR / "recipes-bsp/u-boot/files/0002-rk3568-ab-slot-boot.patch"
 
 # The script shipped on build #88. break does not stop the loop, so
 # BOOT_ORDER=A B ends on B.

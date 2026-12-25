@@ -35,10 +35,8 @@ needs_full_flash_image() {
 		line=${line%"$cr"}
 		[ -n "$line" ] || continue
 		case "$line" in
-		meta-lubancat-bsp/* \
-		| meta-lubancat-base/recipes-kernel/* \
-		| meta-lubancat-base/conf/* \
-		| meta-lubancat-base/recipes-core/images/* \
+		meta-base/conf/* \
+		| meta-base/recipes-core/images/* \
 		| kas/base.yml \
 		| kas/hw/* \
 		| setup.sh \

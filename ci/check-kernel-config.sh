@@ -13,15 +13,16 @@
 set -eu
 
 REPO=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+BSP_DIR=$("$REPO/ci/bsp-dir.sh")
 ROOT=${WORK_ROOT:-.}
 case "$ROOT" in
 /*) ;;
 *) ROOT=$(CDPATH= cd -- "$ROOT" && pwd) ;;
 esac
 
-FRAG_CONTAINER=$REPO/meta-lubancat-base/recipes-kernel/linux/files/container.cfg
-FRAG_OTA=$REPO/meta-lubancat-base/recipes-kernel/linux/files/ota.cfg
-FRAG_DISPLAY=$REPO/meta-lubancat-bsp/recipes-kernel/linux/files/display.cfg
+FRAG_CONTAINER=$BSP_DIR/recipes-kernel/linux/files/container.cfg
+FRAG_OTA=$BSP_DIR/recipes-kernel/linux/files/ota.cfg
+FRAG_DISPLAY=$BSP_DIR/recipes-kernel/linux/files/display.cfg
 HW_DISPLAY=${LUBANCAT_HW_DISPLAY:-mipi7}
 CODE=${BITBAKE_CODE:-}
 STAGE=$(mktemp -d)

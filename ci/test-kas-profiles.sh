@@ -115,7 +115,7 @@ with tempfile.TemporaryDirectory() as td:
     bblayers.write_text(
         'BBLAYERS ?= " \\\n'
         '    ${TOPDIR}/../layers/poky/meta \\\n'
-        '    ${TOPDIR}/../meta-lubancat-bsp"\n'
+        '    ${TOPDIR}/../layers/meta-lubancat-bsp"\n'
         'BBPATH ?= "${TOPDIR}"\n'
         'BBFILES ??= ""\n',
         encoding="utf-8",
@@ -123,7 +123,7 @@ with tempfile.TemporaryDirectory() as td:
     subprocess.run([str(script), str(bblayers), str(build)], check=True)
     out = bblayers.read_text(encoding="utf-8")
     want_poky = os.path.normpath(str(build / ".." / "layers" / "poky" / "meta"))
-    want_bsp = os.path.normpath(str(build / ".." / "meta-lubancat-bsp"))
+    want_bsp = os.path.normpath(str(build / ".." / "layers" / "meta-lubancat-bsp"))
     assert want_poky in out, f"缺少规范化 poky 路径 {want_poky}:\n{out}"
     assert want_bsp in out, f"缺少规范化 bsp 路径 {want_bsp}:\n{out}"
     assert ".." not in out, f"规范化结果仍含 '..':\n{out}"
