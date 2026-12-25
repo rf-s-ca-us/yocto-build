@@ -7,8 +7,12 @@ DTS=${DTS:-}
 fail=0
 
 if [ -n "$MANIFEST" ] && [ -f "$MANIFEST" ]; then
-	if ! grep -qE '^kernel-module-gimbal-pwm[[:space:]]' "$MANIFEST"; then
+	if ! grep -qE '^(kernel-module-gimbal-pwm(-[^[:space:]]+)?|gimbal-pwm)[[:space:]]' "$MANIFEST"; then
 		echo "::error::[gimbal] manifest 缺 kernel-module-gimbal-pwm"
+		fail=1
+	fi
+	if ! grep -qE '^lubancat-gimbal-autoload[[:space:]]' "$MANIFEST"; then
+		echo "::error::[gimbal] manifest 缺 lubancat-gimbal-autoload"
 		fail=1
 	fi
 else

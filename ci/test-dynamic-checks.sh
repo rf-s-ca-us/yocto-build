@@ -123,7 +123,8 @@ mihomo aarch64 1.19
 ffmpeg aarch64 6.1
 vscode-server aarch64 1.136
 lubancat-reverse-ssh all 1.0
-kernel-module-gimbal-pwm rk3566 1.0
+kernel-module-gimbal-pwm-6.1.118 rk3566_lubancat 1.0
+lubancat-gimbal-autoload rk3566_lubancat 1.0
 EOF
 		: > "$dir/root/etc/systemd/system/multi-user.target.wants/mihomo.service"
 		: > "$dir/root/etc/systemd/system/multi-user.target.wants/hermes-gateway.service"
