@@ -110,7 +110,7 @@ jobs:
     env:
       PROFILE: ${{ github.event.inputs.profile || 'daily' }}
       KAS_FILES_INPUT: ${{ github.event.inputs.kas_files || '' }}
-      TARGET: ${{ github.event.inputs.target || 'lubancat-image-base' }}
+      TARGET: ${{ github.event.inputs.target || 'os-image-base' }}
       MACHINE: rk3566-lubancat
       BUILD_MODE: ${{ needs.gate.outputs.build_mode || 'full' }}
       BITBAKE_TIMEOUT: 260m

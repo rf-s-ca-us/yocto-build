@@ -236,8 +236,15 @@ grep -q 'actions/cache@v4' .github/workflows/build.yml
 grep -q 'adaptive=block-hash-index' .github/workflows/build.yml
 grep -q -- '--mksquashfs-args="-b 64k"' .github/workflows/build.yml
 grep -q 'Adaptive:\[\[:space:\]\]+block-hash-index' .github/workflows/build.yml
+grep -q "TARGET: \${{ github.event.inputs.target || 'os-image-base' }}" .github/workflows/build.yml
 grep -q "paths-ignore: \['\*\*.md', 'LICENSE\*', 'LICENSES/\*\*', 'docs', 'docs/\*\*'\]" .github/workflows/build.yml
-# 旧的「缓存命中就跳过」不能再出现。
+# 旧的镜像名与「缓存命中就跳过」不能再出现。
+if grep -q 'lubancat-image-base' .github/workflows/build.yml; then
+	echo "  FAIL workflow 仍引用已改名的 lubancat-image-base"
+	fail=1
+else
+	echo "  ok   workflow 默认 target 为 os-image-base"
+fi
 if grep -q '跳过内核配置自查(输入与上轮相同)' .github/workflows/build.yml; then
 	echo "  FAIL workflow 仍含跳过自查的旧分支"
 	fail=1
