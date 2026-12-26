@@ -1,5 +1,5 @@
 #!/bin/sh
-# OTA 阶段 0 五项上板只读验证(spec:yocto-rk3566-docs/plans/ota.md「阶段 0」)。
+# OTA 阶段 0 五项上板只读验证(spec:ota-device-service-docs/plans/ota.md「阶段 0」)。
 # 从开发机执行,走 ssh,板子上不用装任何东西:
 #
 #     ci/board-precheck.sh [板子地址] 2>&1 | tee ota-phase0.txt
