@@ -39,7 +39,7 @@ mipi7 | hdmi | headless)
 	;;
 esac
 
-for feat in hermes devtools tunnel meetup; do
+for feat in hermes devtools tunnel meetup logging diag; do
 	if has_feature "$feat"; then
 		echo "== [check] feature:$feat"
 		"$CHECKS_DIR/$feat.sh" || fail=1

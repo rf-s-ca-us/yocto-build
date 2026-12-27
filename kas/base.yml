@@ -14,7 +14,7 @@ repos:
 
   meta-lubancat-bsp:
     url: "https://github.com/rf-s-ca-us/meta-lubancat-bsp.git"
-    commit: "cb63a115a65d12481bad21038b2b699a504031fb"
+    commit: "0e44ce52e78050d6bc114c52c3ef89b1b5e4ac53"
     path: "layers/meta-lubancat-bsp"
 
   poky:

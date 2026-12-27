@@ -135,9 +135,34 @@ mihomo aarch64 1.19
 ffmpeg aarch64 6.1
 vscode-server aarch64 1.136
 lubancat-reverse-ssh all 1.0
+fluentbit aarch64 1.9.7
+lubancat-fluentbit all 1.0
+diag-device-service aarch64 0.1.0
 kernel-module-gimbal-pwm-6.1.118 rk3566_lubancat 1.0
 lubancat-gimbal-autoload rk3566_lubancat 1.0
 EOF
+		mkdir -p \
+			"$dir/root/etc/lubancat-fluentbit" \
+			"$dir/root/etc/systemd/system/td-agent-bit.service.d" \
+			"$dir/root/etc/diag-device" \
+			"$dir/root/etc/systemd/system/diagd.service.d" \
+			"$dir/root/etc/systemd/system/otad.service.d" \
+			"$dir/root/etc/systemd/system/vps1-reverse-ssh.service.d" \
+			"$dir/root/etc/systemd/system/mihomo.service.d" \
+			"$dir/root/etc/systemd/system/hermes-gateway.service.d"
+		cp "$ROOT/meta-features/recipes-logging/lubancat-fluentbit/files/fluent-bit.conf" "$dir/root/etc/lubancat-fluentbit/fluent-bit.conf"
+		cp "$ROOT/meta-features/recipes-logging/lubancat-fluentbit/files/10-lubancat.conf" "$dir/root/etc/systemd/system/td-agent-bit.service.d/10-lubancat.conf"
+		: > "$dir/root/usr/sbin/diagd"
+		: > "$dir/root/usr/bin/diagctl"
+		: > "$dir/root/etc/diag-device/config.json"
+		: > "$dir/root/lib/systemd/system/diagd.service"
+		: > "$dir/root/lib/systemd/system/diag-capture@.service"
+		: > "$dir/root/lib/systemd/system/diag-periodic.service"
+		: > "$dir/root/lib/systemd/system/diag-periodic.timer"
+		: > "$dir/root/etc/systemd/system/diagd.service.d/10-persistent.conf"
+		for u in otad.service vps1-reverse-ssh.service mihomo.service hermes-gateway.service; do
+			: > "$dir/root/etc/systemd/system/${u}.d/10-onfailure-diag.conf"
+		done
 		: > "$dir/root/etc/systemd/system/multi-user.target.wants/mihomo.service"
 		: > "$dir/root/etc/systemd/system/multi-user.target.wants/hermes-gateway.service"
 		: > "$dir/root/etc/systemd/system/multi-user.target.wants/vps1-reverse-ssh.service"
@@ -230,9 +255,9 @@ expect "base 镜像若强开 hermes 检查必须失败" 1 env \
 	MANIFEST="$tmp/base/manifest" EXT4="$tmp/base/rootfs.ext4" DTS="$tmp/base/base.dts" "$RUN"
 
 make_fixture daily daily
-expect "daily profile 通过(mipi7+hermes+devtools+tunnel+gimbal)" 0 env \
+expect "daily profile 通过(mipi7+hermes+devtools+tunnel+gimbal+logging+diag)" 0 env \
 	SKIP_KERNEL_CONFIG=1 OTA_VERSION=123-deadbeef \
-	LUBANCAT_HW_DISPLAY=mipi7 LUBANCAT_HW_GIMBAL=1 LUBANCAT_FEATURES="hermes devtools tunnel gimbal" \
+	LUBANCAT_HW_DISPLAY=mipi7 LUBANCAT_HW_GIMBAL=1 LUBANCAT_FEATURES="hermes devtools tunnel gimbal logging diag" \
 	MANIFEST="$tmp/daily/manifest" EXT4="$tmp/daily/rootfs.ext4" DTS="$tmp/daily/base.dts" "$RUN"
 
 make_fixture meetup meetup

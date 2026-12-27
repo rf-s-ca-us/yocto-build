@@ -1,0 +1,7 @@
+header:
+  version: 14
+
+local_conf_header:
+  30-feature-diag: |
+    LUBANCAT_FEATURES:append = " diag"
+    CORE_IMAGE_EXTRA_INSTALL += "packagegroup-lubancat-diag"

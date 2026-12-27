@@ -7,3 +7,5 @@ header:
     - kas/features/devtools.yml
     - kas/features/tunnel.yml
     - kas/features/gimbal.yml
+    - kas/features/logging.yml
+    - kas/features/diag.yml
