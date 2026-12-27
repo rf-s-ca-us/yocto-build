@@ -29,6 +29,10 @@ if [ -n "$EXT4" ] && [ -f "$EXT4" ]; then
 			echo "::error::[logging] fluent-bit.conf 未排除 rk3566-gimbal"
 			fail=1
 		fi
+		if printf '%s\n' "$conf" | grep -qE '^[[:space:]]*Read_From_Tail[[:space:]]+On([[:space:]]|$)'; then
+			echo "::error::[logging] fluent-bit.conf 禁止 Read_From_Tail On (Fluent Bit 1.9.7 + systemd 255 游标缺陷)"
+			fail=1
+		fi
 	else
 		echo "::error::[logging] rootfs 缺 /etc/lubancat-fluentbit/fluent-bit.conf"
 		fail=1
