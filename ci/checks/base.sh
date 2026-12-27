@@ -17,7 +17,7 @@ fail=0
 if [ -n "$MANIFEST" ] && [ -f "$MANIFEST" ]; then
 	grep -qE '^(crun|runc)' "$MANIFEST" \
 		|| echo "::warning::manifest 里没有 crun/runc —— podman 缺 OCI runtime,容器起不来"
-	for pkg in podman rauc lubancat-rauc-conf ota-device-service lubancat-ota-config lubancat-persistent lubancat-containers-conf lubancat-quadlet-modes lubancat-netcfg lubancat-wifi lubancat-ssh-authkeys; do
+	for pkg in podman rauc lubancat-rauc-conf ota-device-service lubancat-ota-config lubancat-persistent lubancat-journald-conf lubancat-containers-conf lubancat-quadlet-modes lubancat-netcfg lubancat-wifi lubancat-ssh-authkeys; do
 		if ! grep -qE "^${pkg}[[:space:]]" "$MANIFEST"; then
 			echo "::error::[base] manifest 缺底座包 $pkg"
 			fail=1

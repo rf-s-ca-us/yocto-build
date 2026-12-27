@@ -30,8 +30,8 @@ IMAGE_INSTALL:append = " lubancat-netcfg wpa-supplicant lubancat-wifi lubancat-s
 # 硬件无关 OTA 底座与 U-Boot env 读写工具（fw_env.config / system.conf / config.json 由 BSP 注入）
 IMAGE_INSTALL:append = " libubootenv libubootenv-bin rauc ota-device-service"
 
-# 空白 data 分区首启格式化与跨槽持久配置
-IMAGE_INSTALL:append = " lubancat-persistent e2fsprogs-mke2fs"
+# 空白 data 分区首启格式化、跨槽持久配置与 journald 统一底座配置
+IMAGE_INSTALL:append = " lubancat-persistent lubancat-journald-conf e2fsprogs-mke2fs"
 
 lubancat_fstab_data() {
     if ! grep -q "^LABEL=data" ${IMAGE_ROOTFS}/etc/fstab; then

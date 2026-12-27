@@ -290,6 +290,82 @@ persist_hook_slot_post_install() {
 	if [ -n "$src" ]; then
 		persist_copy_one "$src" "$slot/root/.local/state/hermes"
 	fi
+	persist_sync_machine_id "${PERSIST_MACHINE_ID_SRC:-/etc/machine-id}" "$slot/etc/machine-id"
 	persist_tighten_live "$slot"
 	persist_salvage_clear
+}
+
+# 校验 /etc/machine-id 格式: 必须是普通文件(非符号链接), 单行 32 位小写 hex 且非全零。
+persist_valid_machine_id() {
+	_mid_file=$1
+	[ -f "$_mid_file" ] && [ ! -L "$_mid_file" ] && [ -r "$_mid_file" ] || return 1
+	awk '
+		{
+			sub(/\r$/, "")
+			if (++n == 1) id = $0
+			else bad = 1
+		}
+		END {
+			if (bad || n != 1) exit 1
+			if (length(id) != 32) exit 1
+			if (id !~ /^[0-9a-f]+$/) exit 1
+			if (id == "00000000000000000000000000000000") exit 1
+		}
+	' "$_mid_file"
+}
+
+# A/B 换槽时将当前运行槽的有效 machine-id 原子同步到新槽,保证 journalctl -b -1 连续可读。
+persist_sync_machine_id() {
+	_mid_src=$1
+	_mid_dst=$2
+	if ! persist_valid_machine_id "$_mid_src"; then
+		persist_log "跳过 machine-id 同步: $_mid_src 无效或不存在"
+		return 0
+	fi
+	if [ -L "$_mid_dst" ]; then
+		persist_log "跳过 machine-id 同步: 不碰符号链接 $_mid_dst"
+		return 0
+	fi
+	_mid_dir=$(dirname "$_mid_dst")
+	mkdir -p "$_mid_dir"
+	_mid_tmp=$_mid_dir/.machine-id.tmp
+	if ! cp "$_mid_src" "$_mid_tmp"; then
+		rm -f "$_mid_tmp"
+		persist_log "同步 machine-id 到 $_mid_dst 失败"
+		return 1
+	fi
+	chmod 0444 "$_mid_tmp"
+	mv "$_mid_tmp" "$_mid_dst"
+	persist_log "已同步 machine-id 到 $_mid_dst"
+}
+
+# 将 journald 持久目录独立 bind 到共享 data 分区(不在 persistent/ 凭据树内,
+# 不受空目录跳过限制,也绝不通过 rauc-slot-hook 拷贝进 rootfs)。
+# data 未独立挂载时不创建 /var/log/journal,使 Storage=auto 自动退回内存 tmpfs。
+persist_mount_journal() {
+	_j_data_root=${1:-/var/lib/containers}
+	_j_live_dir=${2:-/var/log/journal}
+	if [ "${PERSIST_SKIP_DATA_CHECK:-0}" != "1" ] && ! persist_data_is_separate; then
+		persist_log "$_j_data_root 不是独立 data 分区,跳过 journald 持久化"
+		return 0
+	fi
+	if [ -L "$_j_live_dir" ]; then
+		persist_log "不碰符号链接 $_j_live_dir"
+		return 0
+	fi
+	if persist_is_mount "$_j_live_dir"; then
+		persist_log "$_j_live_dir 已挂载"
+		return 0
+	fi
+	_j_dest=$_j_data_root/journal
+	mkdir -p "$_j_dest" || return 1
+	chmod 2755 "$_j_dest" || return 1
+	chgrp systemd-journal "$_j_dest" 2>/dev/null || true
+	mkdir -p "$_j_live_dir" || return 1
+	if ! mount --bind "$_j_dest" "$_j_live_dir"; then
+		rmdir "$_j_live_dir" 2>/dev/null || true
+		persist_log "bind $_j_dest -> $_j_live_dir 失败,已清理空目录以退回内存日志"
+		return 1
+	fi
+	persist_log "bind $_j_dest -> $_j_live_dir"
 }

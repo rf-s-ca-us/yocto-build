@@ -87,8 +87,10 @@ build_rootfs_fixture() {
 	mkdir -p \
 		"$dir/etc/rauc" \
 		"$dir/etc/ota-device" \
+		"$dir/etc/systemd/journald.conf.d" \
 		"$dir/etc/systemd/system/rauc.service.d" \
 		"$dir/etc/systemd/system/otad.service.d" \
+		"$dir/etc/systemd/system/systemd-journal-flush.service.d" \
 		"$dir/etc/systemd/system/default.target.wants" \
 		"$dir/etc/systemd/system/multi-user.target.wants" \
 		"$dir/lib/systemd/system/podman-restart.service.d" \
@@ -100,9 +102,13 @@ build_rootfs_fixture() {
 	cp "$BSP_DIR/recipes-core/rauc-conf/files/keyring.pem" "$dir/etc/rauc/keyring.pem"
 	cp "$BSP_DIR/recipes-core/rauc-conf/files/10-lubancat-data.conf" "$dir/etc/systemd/system/rauc.service.d/10-lubancat-data.conf"
 	cp meta-base/recipes-core/ota/files/10-persistent.conf "$dir/etc/systemd/system/otad.service.d/10-persistent.conf"
+	cp meta-base/recipes-core/journald/files/50-lubancat.conf "$dir/etc/systemd/journald.conf.d/50-lubancat.conf"
+	cp meta-base/recipes-core/journald/files/10-persistent.conf "$dir/etc/systemd/system/systemd-journal-flush.service.d/10-persistent.conf"
 	printf '{}\n' > "$dir/etc/ota-device/config.json"
 	printf '123-deadbeef\n' > "$dir/etc/ota-version"
 	ln -s /dev/null "$dir/etc/systemd/system/rauc-mark-good.service"
+	ln -s /dev/null "$dir/etc/systemd/system/busybox-syslog.service"
+	ln -s /dev/null "$dir/etc/systemd/system/busybox-klogd.service"
 	printf 'LABEL=data /var/lib/containers ext4 defaults,nofail,x-systemd.wants=lubancat-format-data.service 0 2\n' > "$dir/etc/fstab"
 	for f in \
 		usr/sbin/otad \
@@ -149,6 +155,21 @@ build_rootfs_fixture "$rf/nodropin"
 rm -f "$rf/nodropin/etc/systemd/system/rauc.service.d/10-lubancat-data.conf"
 pack_rf "$rf/nodropin" "$rf/nodropin.ext4"
 expect "缺 rauc.service drop-in 失败" 1 env OTA_VERSION=123-deadbeef ci/check-image-rootfs.sh "$rf/nodropin.ext4"
+
+build_rootfs_fixture "$rf/nojconf"
+rm -f "$rf/nojconf/etc/systemd/journald.conf.d/50-lubancat.conf"
+pack_rf "$rf/nojconf" "$rf/nojconf.ext4"
+expect "缺 50-lubancat.conf 失败" 1 env OTA_VERSION=123-deadbeef ci/check-image-rootfs.sh "$rf/nojconf.ext4"
+
+build_rootfs_fixture "$rf/noflush"
+rm -f "$rf/noflush/etc/systemd/system/systemd-journal-flush.service.d/10-persistent.conf"
+pack_rf "$rf/noflush" "$rf/noflush.ext4"
+expect "缺 systemd-journal-flush drop-in 失败" 1 env OTA_VERSION=123-deadbeef ci/check-image-rootfs.sh "$rf/noflush.ext4"
+
+build_rootfs_fixture "$rf/nosyslogmask"
+rm -f "$rf/nosyslogmask/etc/systemd/system/busybox-syslog.service"
+pack_rf "$rf/nosyslogmask" "$rf/nosyslogmask.ext4"
+expect "busybox-syslog 未 mask 失败" 1 env OTA_VERSION=123-deadbeef ci/check-image-rootfs.sh "$rf/nosyslogmask.ext4"
 rm -rf "$rf"
 
 echo "== kernel config"

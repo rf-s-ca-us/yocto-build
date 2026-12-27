@@ -34,8 +34,10 @@ make_fixture() {
 	mkdir -p \
 		"$dir/root/etc/rauc" \
 		"$dir/root/etc/ota-device" \
+		"$dir/root/etc/systemd/journald.conf.d" \
 		"$dir/root/etc/systemd/system/rauc.service.d" \
 		"$dir/root/etc/systemd/system/otad.service.d" \
+		"$dir/root/etc/systemd/system/systemd-journal-flush.service.d" \
 		"$dir/root/etc/systemd/system/default.target.wants" \
 		"$dir/root/etc/systemd/system/multi-user.target.wants" \
 		"$dir/root/etc/systemd/system/lubancat-mode-meetup.target.wants" \
@@ -49,9 +51,13 @@ make_fixture() {
 	chmod 0644 "$dir/root/etc/rauc/system.conf" "$dir/root/etc/rauc/keyring.pem"
 	cp "$BSP_DIR/recipes-core/rauc-conf/files/10-lubancat-data.conf" "$dir/root/etc/systemd/system/rauc.service.d/10-lubancat-data.conf"
 	cp "$ROOT/meta-base/recipes-core/ota/files/10-persistent.conf" "$dir/root/etc/systemd/system/otad.service.d/10-persistent.conf"
+	cp "$ROOT/meta-base/recipes-core/journald/files/50-lubancat.conf" "$dir/root/etc/systemd/journald.conf.d/50-lubancat.conf"
+	cp "$ROOT/meta-base/recipes-core/journald/files/10-persistent.conf" "$dir/root/etc/systemd/system/systemd-journal-flush.service.d/10-persistent.conf"
 	printf '{}\n' > "$dir/root/etc/ota-device/config.json"
 	printf '123-deadbeef\n' > "$dir/root/etc/ota-version"
 	ln -s /dev/null "$dir/root/etc/systemd/system/rauc-mark-good.service"
+	ln -s /dev/null "$dir/root/etc/systemd/system/busybox-syslog.service"
+	ln -s /dev/null "$dir/root/etc/systemd/system/busybox-klogd.service"
 	printf 'LABEL=data /var/lib/containers ext4 defaults,nofail,x-systemd.wants=lubancat-format-data.service 0 2\n' > "$dir/root/etc/fstab"
 	for f in \
 		usr/sbin/otad \
@@ -83,6 +89,7 @@ lubancat-rauc-conf aarch64 1.0
 ota-device-service aarch64 0.1.0
 lubancat-ota-config aarch64 1.0
 lubancat-persistent aarch64 1.0
+lubancat-journald-conf aarch64 1.0
 lubancat-containers-conf aarch64 1.0
 lubancat-quadlet-modes aarch64 1.0
 lubancat-netcfg aarch64 1.0

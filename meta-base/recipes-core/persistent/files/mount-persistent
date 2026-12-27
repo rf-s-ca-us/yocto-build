@@ -54,6 +54,8 @@ bind_one /etc/mihomo mihomo || failed=1
 bind_one /root/.hermes hermes || failed=1
 bind_one /root/.local/state/hermes hermes-state || failed=1
 
+persist_mount_journal /var/lib/containers /var/log/journal || failed=1
+
 # 绑完再收一次权限:用户事后放进来的凭据,下一次开机也会被收到 0600/0700。
 persist_tighten_live /
 

@@ -102,6 +102,39 @@ if [ "$mask_target" != "/dev/null" ]; then
 	fail=1
 fi
 
+# 4b. L0 journald 统一配置、flush 时序与禁用 busybox-syslog/klogd 双写
+for u in busybox-syslog.service busybox-klogd.service; do
+	mt=$(ext4_symlink_target "/etc/systemd/system/$u" || true)
+	if [ "$mt" != "/dev/null" ]; then
+		echo "::error::/etc/systemd/system/$u 未 mask 到 /dev/null(实为: ${mt:-缺失})"
+		fail=1
+	fi
+done
+
+if ext4_exists /etc/systemd/journald.conf.d/50-lubancat.conf; then
+	jconf=$(ext4_cat /etc/systemd/journald.conf.d/50-lubancat.conf)
+	for jline in 'Storage=auto' 'SystemMaxUse=160M' 'SyncIntervalSec=5m' 'ForwardToSyslog=no'; do
+		if ! printf '%s\n' "$jconf" | grep -qx "$jline"; then
+			echo "::error::50-lubancat.conf 缺 $jline"
+			fail=1
+		fi
+	done
+else
+	echo "::error::rootfs 缺 /etc/systemd/journald.conf.d/50-lubancat.conf"
+	fail=1
+fi
+
+if ext4_exists /etc/systemd/system/systemd-journal-flush.service.d/10-persistent.conf; then
+	jfconf=$(ext4_cat /etc/systemd/system/systemd-journal-flush.service.d/10-persistent.conf)
+	if ! printf '%s\n' "$jfconf" | grep -q 'lubancat-persistent.service'; then
+		echo "::error::systemd-journal-flush drop-in 未依赖 lubancat-persistent.service"
+		fail=1
+	fi
+else
+	echo "::error::rootfs 缺 /etc/systemd/system/systemd-journal-flush.service.d/10-persistent.conf"
+	fail=1
+fi
+
 # 5. 必选持久化、OTA 与跨槽自启文件/单元
 check_any_path() {
 	label=$1

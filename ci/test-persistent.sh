@@ -981,6 +981,102 @@ else
 	echo "  skip 封闭测试:unshare 不可用"
 fi
 
+echo "== machine-id validation and cross-slot sync"
+mid_dir=$(mktemp -d)
+printf 'c73faaf082b649af96331b6af127b58f\n' > "$mid_dir/good"
+printf '00000000000000000000000000000000\n' > "$mid_dir/zero"
+printf 'C73FAAF082B649AF96331B6AF127B58F\n' > "$mid_dir/upper"
+printf 'abcd\n' > "$mid_dir/short"
+printf 'c73faaf082b649af96331b6af127b58f\nextra\n' > "$mid_dir/multi"
+: > "$mid_dir/empty"
+ln -s "$mid_dir/good" "$mid_dir/link"
+
+if persist_valid_machine_id "$mid_dir/good"; then
+	ok "有效 32 位小写 hex machine-id 通过校验"
+else
+	bad "有效 machine-id 被误拒"
+fi
+for bad_mid in zero upper short multi empty link; do
+	if persist_valid_machine_id "$mid_dir/$bad_mid"; then
+		bad "非法 machine-id ($bad_mid) 未被拒绝"
+	else
+		ok "拒绝非法 machine-id ($bad_mid)"
+	fi
+done
+
+mkdir -p "$mid_dir/slot/etc"
+persist_sync_machine_id "$mid_dir/good" "$mid_dir/slot/etc/machine-id"
+expect_eq "machine-id 内容已同步" c73faaf082b649af96331b6af127b58f "$(cat "$mid_dir/slot/etc/machine-id")"
+expect_eq "machine-id 权限为 0444" 444 "$(mode_of "$mid_dir/slot/etc/machine-id")"
+persist_sync_machine_id "$mid_dir/zero" "$mid_dir/slot/etc/machine-id"
+expect_eq "非法源 machine-id 不覆写目标" c73faaf082b649af96331b6af127b58f "$(cat "$mid_dir/slot/etc/machine-id")"
+# 无独立 data 时不创建 /var/log/journal, 且拒绝符号链接
+j_no_data=$mid_dir/no-data-journal
+persist_mount_journal "$mid_dir/fake-data" "$j_no_data"
+if [ ! -e "$j_no_data" ]; then
+	ok "无独立 data 分区时不创建 journal 目录"
+else
+	bad "无独立 data 分区时意外创建了 $j_no_data"
+fi
+ln -s "$mid_dir/slot" "$mid_dir/j-link"
+PERSIST_SKIP_DATA_CHECK=1 persist_mount_journal "$mid_dir/fake-data" "$mid_dir/j-link"
+if [ ! -d "$mid_dir/fake-data/journal" ]; then
+	ok "journal live_dir 为符号链接时拒绝创建与挂载"
+else
+	bad "journal live_dir 为符号链接时仍创建了目标目录"
+fi
+rm -rf "$mid_dir"
+
+echo "== L0 journald bind mount and slot-post-install machine-id sync"
+if unshare --user --map-root-user --mount true >/dev/null 2>&1; then
+	set +e
+	unshare --user --map-root-user --mount sh -c '
+		set -eu
+		. "'"$COMMON"'"
+		t=$(mktemp -d)
+		trap "rm -rf $t" EXIT
+		data=$t/data
+		live=$t/var/log/journal
+		mkdir -p "$data" "$t/var/log" "$t/mnt/rauc/rootfs.1/etc"
+		mount -t tmpfs tmpfs "$data"
+		mount -t tmpfs tmpfs "$t/mnt/rauc/rootfs.1"
+		# 空 journal 目录也必须被 bind 到 live
+		PERSIST_SKIP_DATA_CHECK=1 persist_mount_journal "$data" "$live"
+		test -d "$data/journal"
+		test "$(stat -c %a "$data/journal")" = 2755
+		persist_is_mount "$live"
+		# 幂等再执行一次
+		PERSIST_SKIP_DATA_CHECK=1 persist_mount_journal "$data" "$live"
+		echo ok > "$live/test.journal"
+		test -f "$data/journal/test.journal"
+		# 非独立 data 时不创建 live_dir
+		live_no=$t/var/log/journal-nodata
+		persist_mount_journal "$t/not-a-data-mount" "$live_no"
+		test ! -e "$live_no"
+		# slot-post-install 同步 machine-id 且不拷贝 journal/
+		mid_src=$t/src-machine-id
+		printf "0123456789abcdef0123456789abcdef\n" > "$mid_src"
+		RAUC_SLOT_CLASS=rootfs \
+		RAUC_SLOT_MOUNT_POINT="$t/mnt/rauc/rootfs.1" \
+		RAUC_MOUNT_PREFIX="$t/mnt/rauc" \
+		PERSIST_SALVAGE="$t/salvage" \
+		PERSIST_MACHINE_ID_SRC="$mid_src" \
+			"'"$HOOK"'" slot-post-install
+		test "$(cat "$t/mnt/rauc/rootfs.1/etc/machine-id")" = "0123456789abcdef0123456789abcdef"
+		test "$(stat -c %a "$t/mnt/rauc/rootfs.1/etc/machine-id")" = 444
+		test ! -e "$t/mnt/rauc/rootfs.1/var/log/journal"
+	'
+	rc=$?
+	set -e
+	if [ "$rc" -eq 0 ]; then
+		ok "空 journal 目录成功 bind、无 data 不建目录、跨槽同步 machine-id 且不拷 journal/"
+	else
+		bad "L0 journald / machine-id 挂载隔离测试失败"
+	fi
+else
+	echo "  skip L0 journald 挂载测试:unshare 不可用"
+fi
+
 echo
 echo "通过 $pass,失败标记 $fail"
 [ "$fail" -eq 0 ]
