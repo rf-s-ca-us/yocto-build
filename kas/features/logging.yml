@@ -1,0 +1,7 @@
+header:
+  version: 14
+
+local_conf_header:
+  30-feature-logging: |
+    LUBANCAT_FEATURES:append = " logging"
+    CORE_IMAGE_EXTRA_INSTALL += "packagegroup-lubancat-logging"
