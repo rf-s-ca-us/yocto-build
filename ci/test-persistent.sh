@@ -1025,6 +1025,18 @@ if [ ! -d "$mid_dir/fake-data/journal" ]; then
 else
 	bad "journal live_dir 为符号链接时仍创建了目标目录"
 fi
+# 模拟 /var/log -> volatile/log 悬空符号链接(systemd-tmpfiles 尚未运行)
+mkdir -p "$mid_dir/vroot/var/volatile"
+ln -s volatile/log "$mid_dir/vroot/var/log"
+# mount 在非特权环境会失败, 但必须先建好 volatile/log 而不是报 mkdir /var/log/ No such file
+set +e
+_dj_out=$(PERSIST_SKIP_DATA_CHECK=1 persist_mount_journal "$mid_dir/fake-data" "$mid_dir/vroot/var/log/journal" 2>&1)
+set -e
+if [ -d "$mid_dir/vroot/var/volatile/log" ]; then
+	ok "悬空符号链接父目录 volatile/log 已预先创建"
+else
+	bad "悬空符号链接父目录未创建" "$_dj_out"
+fi
 rm -rf "$mid_dir"
 
 echo "== L0 journald bind mount and slot-post-install machine-id sync"

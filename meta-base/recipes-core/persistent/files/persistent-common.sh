@@ -357,6 +357,23 @@ persist_mount_journal() {
 		persist_log "$_j_live_dir 已挂载"
 		return 0
 	fi
+	_j_parent=$(dirname "$_j_live_dir")
+	if [ "$_j_parent" = "/var/log" ] && [ "${PERSIST_SKIP_DATA_CHECK:-0}" != "1" ] && ! persist_is_mount /var/volatile; then
+		persist_log "/var/volatile 未挂载,跳过创建 $_j_live_dir"
+		return 1
+	fi
+	if [ -L "$_j_parent" ]; then
+		_j_target=$(readlink "$_j_parent" 2>/dev/null || true)
+		case "$_j_target" in
+			/*) _j_real_parent=$_j_target ;;
+			'')
+				persist_log "无法解析符号链接 $_j_parent"
+				return 1
+				;;
+			*) _j_real_parent=$(dirname "$_j_parent")/$_j_target ;;
+		esac
+		mkdir -p -m 0755 "$_j_real_parent" || return 1
+	fi
 	_j_dest=$_j_data_root/journal
 	mkdir -p "$_j_dest" || return 1
 	chmod 2755 "$_j_dest" || return 1
