@@ -8,7 +8,7 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=760c9f6ceb1dc24bdc979e09131bc75b"
 
 SRC_URI = "git://github.com/rf-s-ca-us/device-gui.git;protocol=https;branch=main \
            file://meetup-display.service"
-SRCREV = "a36e238951b988585b35ee1568c2dc2d17c8ee15"
+SRCREV = "3adf125ec99eae24e9b8c30874e3687e7080d5a7"
 
 S = "${WORKDIR}/git"
 

@@ -14,7 +14,7 @@ SRC_URI = "\
 	git://github.com/rf-s-ca-us/device-gui.git;protocol=https;branch=main;name=gui \
 	git://github.com/lvgl/lvgl.git;protocol=https;branch=release/v9.2;name=lvgl;destsuffix=git/third_party/lvgl \
 "
-SRCREV_gui = "a36e238951b988585b35ee1568c2dc2d17c8ee15"
+SRCREV_gui = "3adf125ec99eae24e9b8c30874e3687e7080d5a7"
 SRCREV_lvgl = "7f07a129e8d77f4984fff8e623fd5be18ff42e74"
 SRCREV_FORMAT = "gui_lvgl"
 
