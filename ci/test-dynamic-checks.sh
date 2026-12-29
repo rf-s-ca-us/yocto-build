@@ -225,6 +225,38 @@ EOF
 	};
 };
 EOF
+	elif [ "$mode" = "gui" ]; then
+		cat >> "$dir/manifest" <<'EOF'
+device-gui aarch64 0.1.0
+device-gui-systemd aarch64 0.1.0
+EOF
+		mkdir -p "$dir/root/etc/device-gui"
+		: > "$dir/root/usr/bin/device-gui"
+		: > "$dir/root/etc/device-gui/config.json"
+		: > "$dir/root/lib/systemd/system/device-gui.service"
+		: > "$dir/root/etc/systemd/system/multi-user.target.wants/device-gui.service"
+		cat >> "$dir/base.dts" <<'EOF'
+	dsi@fe070000 {
+		status = "okay";
+		hactive = <0x400>;
+		vactive = <0x258>;
+	};
+	dsi@fe060000 {
+		status = "disabled";
+	};
+	hdmi@fe0a0000 {
+		status = "disabled";
+	};
+	mipi-dsi1-power-regulator {
+		gpio = <0x4 0x1d 0x00>;
+	};
+	i2c@fe5e0000 {
+		gt911@5d {
+			compatible = "goodix,gt911";
+		};
+	};
+};
+EOF
 	elif [ "$mode" = "hdmi" ]; then
 		cat >> "$dir/base.dts" <<'EOF'
 	hdmi@fe0a0000 {
@@ -265,6 +297,17 @@ expect "meetup profile 通过(mipi7+meetup, 无 hermes/反向屏蔽)" 0 env \
 	SKIP_KERNEL_CONFIG=1 OTA_VERSION=123-deadbeef \
 	LUBANCAT_HW_DISPLAY=mipi7 LUBANCAT_HW_GIMBAL=0 LUBANCAT_FEATURES="meetup" \
 	MANIFEST="$tmp/meetup/manifest" EXT4="$tmp/meetup/rootfs.ext4" DTS="$tmp/meetup/base.dts" "$RUN"
+
+make_fixture gui gui
+expect "gui feature 通过(mipi7+gui)" 0 env \
+	SKIP_KERNEL_CONFIG=1 OTA_VERSION=123-deadbeef \
+	LUBANCAT_HW_DISPLAY=mipi7 LUBANCAT_HW_GIMBAL=0 LUBANCAT_FEATURES="gui" \
+	MANIFEST="$tmp/gui/manifest" EXT4="$tmp/gui/rootfs.ext4" DTS="$tmp/gui/base.dts" "$RUN"
+
+expect "base 镜像若强开 gui 检查必须失败" 1 env \
+	SKIP_KERNEL_CONFIG=1 OTA_VERSION=123-deadbeef \
+	LUBANCAT_HW_DISPLAY=headless LUBANCAT_HW_GIMBAL=0 LUBANCAT_FEATURES="gui" \
+	MANIFEST="$tmp/base/manifest" EXT4="$tmp/base/rootfs.ext4" DTS="$tmp/base/base.dts" "$RUN"
 
 make_fixture hdmi hdmi
 expect "hdmi 硬件变体通过" 0 env \

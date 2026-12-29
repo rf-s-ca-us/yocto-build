@@ -3,7 +3,7 @@ Description=Meetup 7-inch MIPI RAUC OTA Fullscreen Display
 After=local-fs.target systemd-udevd.service
 Wants=local-fs.target
 PartOf=lubancat-mode-meetup.target
-Conflicts=lubancat-mode-base.target lubancat-mode-vision.target
+Conflicts=lubancat-mode-base.target lubancat-mode-vision.target device-gui.service
 
 [Service]
 Type=simple

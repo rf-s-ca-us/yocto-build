@@ -3,7 +3,7 @@
 # 调度对应的硬件与功能子检查。
 #
 # 环境变量:
-#   LUBANCAT_FEATURES      空格分隔: hermes devtools tunnel gimbal meetup
+#   LUBANCAT_FEATURES      空格分隔: hermes devtools tunnel gimbal meetup logging diag gui
 #   LUBANCAT_HW_DISPLAY    headless | hdmi | mipi7
 #   LUBANCAT_HW_GIMBAL     0 | 1
 #   MANIFEST / EXT4 / DTS  待检查产物路径
@@ -39,7 +39,7 @@ mipi7 | hdmi | headless)
 	;;
 esac
 
-for feat in hermes devtools tunnel meetup logging diag; do
+for feat in hermes devtools tunnel meetup logging diag gui; do
 	if has_feature "$feat"; then
 		echo "== [check] feature:$feat"
 		"$CHECKS_DIR/$feat.sh" || fail=1

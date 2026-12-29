@@ -11,7 +11,10 @@
 - `devtools`：`vscode-server` 等开发工具
 - `tunnel`：`vps1-reverse-ssh.service`（含 `OOMScoreAdjust=-500` 与重启限频）
 - `gimbal`：云台模块自动加载包组
-- `meetup`：`meetup-demo`（仅挂 `lubancat-mode-meetup.target` + `PartOf=`，默认开机进 `meetup` 模式，`meetup-ota` 薄封装 `otactl`）
+- `logging`：`lubancat-fluentbit` 日志采集推送
+- `diag`：`diag-device-service`（板端 L2 黑匣子诊断服务）
+- `gui`：`device-gui` + `device-gui-systemd`（硬件无关 LVGL 9 五页触控控制台，与 `meetup-display.service` 互斥）
+- `meetup`：`meetup-demo`（复用 `device-gui` 统一二进制，仅挂 `lubancat-mode-meetup.target` + `PartOf=`，默认开机进 `meetup` 模式，`meetup-ota` 薄封装 `otactl`）
 
 ## Maintainer & Patches
 

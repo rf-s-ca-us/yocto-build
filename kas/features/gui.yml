@@ -1,0 +1,7 @@
+header:
+  version: 14
+
+local_conf_header:
+  30-feature-gui: |
+    LUBANCAT_FEATURES:append = " gui"
+    CORE_IMAGE_EXTRA_INSTALL += "packagegroup-lubancat-gui"
