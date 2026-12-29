@@ -1,6 +1,8 @@
 # —— 白名单式:默认忽略一切,只放行自己写的东西 ——
 /*
 !/.gitignore
+!/AGENTS.md
+!/CLAUDE.md
 !/README.md
 !/setup.sh
 !/LICENSE
